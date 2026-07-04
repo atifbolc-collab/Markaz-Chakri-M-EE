@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Private Schools Reg. — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Chakri M-EE</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Private Schools Registration</div><div class="tb-crumb">Markaz Chakri › <span>Private Reg. Cases</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Private Schools Registration Cases</h2><p>NOC applications and registration case tracking — Markaz Chakri M-EE · Auto-saved in browser</p><div class="gold-bar"></div></div>
+
+  <!-- STATS — all live from data -->
+  <div class="stats">
+    <div class="sc"  ><div class="sc-icon">📝</div><div><div class="sc-val" id="cntTotal">0</div><div class="sc-lbl">Total Cases</div></div></div>
+    <div class="sc ok"><div class="sc-icon">✅</div><div><div class="sc-val" id="cntReg"  >0</div><div class="sc-lbl">Registered</div></div></div>
+    <div class="sc w"><div class="sc-icon">⏳</div><div><div class="sc-val" id="cntPend" >0</div><div class="sc-lbl">Pending</div></div></div>
+    <div class="sc e"><div class="sc-icon">❌</div><div><div class="sc-val" id="cntRej"  >0</div><div class="sc-lbl">Rejected</div></div></div>
+    <div class="sc g"><div class="sc-icon">🔄</div><div><div class="sc-val" id="cntRen"  >0</div><div class="sc-lbl">Renewal</div></div></div>
+  </div>
+
+  <!-- TABLE CARD -->
+  <div class="card">
+    <div class="card-hd">
+      <h3>📝 Registration Case Register</h3>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <div class="srch"><span>🔍</span><input id="s6" placeholder="Search school or applicant…"/></div>
+        <select class="fc" style="width:130px" onchange="filterStatus(this.value)">
+          <option value="">All Status</option>
+          <option>Registered</option><option>Pending</option><option>Rejected</option><option>Renewal</option>
+        </select>
+        <select class="fc" style="width:140px" onchange="filterStatus(this.value)">
+          <option value="">All Case Types</option>
+          <option>Fresh Registration</option><option>Renewal</option><option>NOC Only</option>
+        </select>
+        <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+        <button class="btn btn-o btn-sm" onclick="exportToExcel()">⬇️ Export</button>
+        <button class="btn btn-p btn-sm" onclick="openAddModal()">+ New Case</button>
+      </div>
+    </div>
+
+    <!-- empty state -->
+    <div id="emptyState" style="padding:52px;text-align:center;color:var(--tx3)">
+      <div style="font-size:52px;margin-bottom:14px">📝</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">No cases registered yet</div>
+      <div style="font-size:12px">Click <strong>+ New Case</strong> to add your first private school registration case.</div>
+    </div>
+
+    <div class="tbl-wrap" id="tableWrap" style="display:none">
+      <table id="pt">
+        <thead>
+          <tr>
+            <th>#</th><th>School Name</th><th>Applicant / Owner</th><th>Category</th>
+            <th>Location</th><th>Application Date</th><th>NOC Date</th>
+            <th>Fee Paid</th><th>Case Type</th><th>Status</th><th>Remarks</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="privBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- ── ADD / EDIT MODAL ── -->
+<div class="mo" id="moPriv">
+  <div class="mo-box" style="max-width:580px">
+    <div class="mo-hd">
+      <h3 id="moTitle">New Registration Case</h3>
+      <button class="mo-x" onclick="closeMo('moPriv')">✕</button>
+    </div>
+
+    <div class="fg"><label class="fl">School Name *</label><input class="fc" id="fSchool" placeholder="Full school name"/></div>
+    <div class="fg"><label class="fl">Applicant / Owner Name *</label><input class="fc" id="fApplicant" placeholder="Full name of owner/applicant"/></div>
+
+    <div class="g2">
+      <div class="fg"><label class="fl">Category *</label>
+        <select class="fc" id="fCat">
+          <option>Primary</option><option>Middle</option><option>Secondary</option><option>Higher Secondary</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Case Type *</label>
+        <select class="fc" id="fCaseType">
+          <option>Fresh Registration</option><option>Renewal</option><option>NOC Only</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Application Date</label><input class="fc" type="date" id="fAppDate"/></div>
+      <div class="fg"><label class="fl">NOC Date (if issued)</label><input class="fc" type="date" id="fNocDate"/></div>
+      <div class="fg"><label class="fl">Fee Paid (Rs.)</label><input class="fc" type="number" id="fFee" placeholder="0" min="0"/></div>
+      <div class="fg"><label class="fl">Status *</label>
+        <select class="fc" id="fStatus">
+          <option>Pending</option><option>Registered</option><option>Rejected</option><option>Renewal</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fg"><label class="fl">Location / Mohalla</label><input class="fc" id="fLoc" placeholder="Village / Mohalla / Area"/></div>
+    <div class="fg"><label class="fl">Remarks</label><textarea class="fc" id="fRemarks" rows="2" placeholder="Any remarks or notes…" style="resize:vertical"></textarea></div>
+
+    <input type="hidden" id="fEditIdx" value="-1"/>
+
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-o" style="flex:1;justify-content:center" onclick="closeMo('moPriv')">Cancel</button>
+      <button class="btn btn-p" style="flex:2;justify-content:center" onclick="saveCase()">💾 Save Case</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DELETE CONFIRM MODAL ── -->
+<div class="mo" id="moConfirm">
+  <div class="mo-box" style="max-width:420px;text-align:center">
+    <div style="font-size:48px;margin-bottom:12px">🗑️</div>
+    <h3 style="margin-bottom:8px">Delete this case?</h3>
+    <p style="font-size:13px;color:var(--tx2);margin-bottom:22px" id="confirmMsg">This action cannot be undone.</p>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-o" style="flex:1;justify-content:center" onclick="closeMo('moConfirm')">Cancel</button>
+      <button class="btn btn-p" style="flex:1;justify-content:center;background:var(--err)" id="confirmBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════════════════════════════
+const PRIV_KEY   = 'mee_private';
+const PRIV_SAVED = 'mee_private_savedAt';
+let   privData   = [];
+
+function saveStorage() {
+  localStorage.setItem(PRIV_KEY,   JSON.stringify(privData));
+  localStorage.setItem(PRIV_SAVED, new Date().toISOString());
+}
+
+function loadStorage() {
+  const raw = localStorage.getItem(PRIV_KEY);
+  if (raw) { privData = JSON.parse(raw); return true; }
+  return false;
+}
+
+// ── STATUS BADGE CLASSES ──────────────────────────────────────
+const stCls = {
+  Registered: 'b-ok',
+  Pending:    'b-w',
+  Rejected:   'b-e',
+  Renewal:    'b-g',
+};
+
+// ── FORMAT DATE ───────────────────────────────────────────────
+function fmtDate(val) {
+  if (!val) return '—';
+  try {
+    return new Date(val).toLocaleDateString('en-PK',
+      { day:'2-digit', month:'short', year:'numeric' });
+  } catch(e) { return val; }
+}
+
+// ── SHOW / HIDE TABLE ─────────────────────────────────────────
+function showTable() {
+  document.getElementById('emptyState').style.display = privData.length ? 'none' : '';
+  document.getElementById('tableWrap').style.display  = privData.length ? ''     : 'none';
+}
+
+// ── UPDATE STATS — all from privData ─────────────────────────
+function updateStats() {
+  document.getElementById('cntTotal').textContent = privData.length;
+  document.getElementById('cntReg').textContent   = privData.filter(p => p.st === 'Registered').length;
+  document.getElementById('cntPend').textContent  = privData.filter(p => p.st === 'Pending').length;
+  document.getElementById('cntRej').textContent   = privData.filter(p => p.st === 'Rejected').length;
+  document.getElementById('cntRen').textContent   = privData.filter(p => p.st === 'Renewal').length;
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('privBody');
+  tbody.innerHTML = '';
+  privData.forEach((p, i) => {
+    tbody.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${p.s}</strong></td>
+      <td>${p.a}</td>
+      <td>${p.cat}</td>
+      <td>${p.loc}</td>
+      <td>${fmtDate(p.ad)}</td>
+      <td>${fmtDate(p.noc)}</td>
+      <td>Rs. ${p.fee || 0}</td>
+      <td><span class="b b-m">${p.ct}</span></td>
+      <td><span class="b ${stCls[p.st] || 'b-m'}">${p.st}</span></td>
+      <td>${p.r || '—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-o btn-sm" onclick="editCase(${i})" title="Edit">✏️</button>
+        <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err);margin-left:4px"
+                onclick="confirmDelete(${i})" title="Delete">🗑️</button>
+      </td>
+    </tr>`;
+  });
+  showTable();
+  updateStats();
+  initSearch('s6', 'pt');
+}
+
+// ── FILTER BY STATUS / CASE TYPE ──────────────────────────────
+function filterStatus(val) {
+  document.querySelectorAll('#pt tbody tr').forEach(row => {
+    row.style.display = (!val || row.textContent.includes(val)) ? '' : 'none';
+  });
+}
+
+// ── OPEN ADD MODAL ────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('moTitle').textContent = 'New Registration Case';
+  document.getElementById('fEditIdx').value = '-1';
+  // clear all fields
+  ['fSchool','fApplicant','fLoc','fRemarks'].forEach(id => document.getElementById(id).value = '');
+  ['fFee'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fAppDate').value  = new Date().toISOString().slice(0,10);
+  document.getElementById('fNocDate').value  = '';
+  document.getElementById('fCat').value      = 'Primary';
+  document.getElementById('fCaseType').value = 'Fresh Registration';
+  document.getElementById('fStatus').value   = 'Pending';
+  openMo('moPriv');
+}
+
+// ── SAVE CASE (ADD or EDIT) ───────────────────────────────────
+function saveCase() {
+  const school    = document.getElementById('fSchool').value.trim();
+  const applicant = document.getElementById('fApplicant').value.trim();
+  if (!school)    { toast('School name is required.', 'warn'); return; }
+  if (!applicant) { toast('Applicant name is required.', 'warn'); return; }
+
+  const record = {
+    s:   school,
+    a:   applicant,
+    cat: document.getElementById('fCat').value,
+    loc: document.getElementById('fLoc').value.trim() || '—',
+    ad:  document.getElementById('fAppDate').value || '',
+    noc: document.getElementById('fNocDate').value || '',
+    fee: document.getElementById('fFee').value || '0',
+    ct:  document.getElementById('fCaseType').value,
+    st:  document.getElementById('fStatus').value,
+    r:   document.getElementById('fRemarks').value.trim() || '—',
+  };
+
+  const idx = parseInt(document.getElementById('fEditIdx').value);
+  if (idx >= 0) {
+    privData[idx] = record;
+    toast(`"${school}" updated! ✓`, 'ok');
+  } else {
+    privData.push(record);
+    toast(`"${school}" case added! ✓`, 'ok');
+  }
+
+  saveStorage();   // ← AUTO-SAVE to localStorage
+  renderTable();
+  closeMo('moPriv');
+}
+
+// ── EDIT CASE ─────────────────────────────────────────────────
+function editCase(i) {
+  const p = privData[i];
+  document.getElementById('moTitle').textContent  = 'Edit Registration Case';
+  document.getElementById('fEditIdx').value       = i;
+  document.getElementById('fSchool').value        = p.s;
+  document.getElementById('fApplicant').value     = p.a;
+  document.getElementById('fCat').value           = p.cat;
+  document.getElementById('fCaseType').value      = p.ct;
+  document.getElementById('fAppDate').value       = p.ad || '';
+  document.getElementById('fNocDate').value       = p.noc || '';
+  document.getElementById('fFee').value           = p.fee || '';
+  document.getElementById('fStatus').value        = p.st;
+  document.getElementById('fLoc').value           = p.loc === '—' ? '' : p.loc;
+  document.getElementById('fRemarks').value       = p.r === '—' ? '' : p.r;
+  openMo('moPriv');
+}
+
+// ── DELETE WITH CONFIRMATION ──────────────────────────────────
+function confirmDelete(i) {
+  document.getElementById('confirmMsg').textContent =
+    `Delete case for "${privData[i].s}"? This cannot be undone.`;
+  document.getElementById('confirmBtn').onclick = () => {
+    const name = privData[i].s;
+    privData.splice(i, 1);
+    saveStorage();
+    renderTable();
+    closeMo('moConfirm');
+    toast(`"${name}" deleted.`, 'info');
+  };
+  openMo('moConfirm');
+}
+
+// ── EXPORT TO EXCEL ───────────────────────────────────────────
+function exportToExcel() {
+  if (!privData.length) { toast('No data to export.', 'warn'); return; }
+  const rows = privData.map((p, i) => ({
+    '#':                i + 1,
+    'School Name':      p.s,
+    'Applicant/Owner':  p.a,
+    'Category':         p.cat,
+    'Location':         p.loc,
+    'Application Date': fmtDate(p.ad),
+    'NOC Date':         fmtDate(p.noc),
+    'Fee Paid (Rs.)':   p.fee,
+    'Case Type':        p.ct,
+    'Status':           p.st,
+    'Remarks':          p.r,
+  }));
+
+  // Summary rows
+  rows.push({});
+  rows.push({ 'School Name': '--- SUMMARY ---' });
+  rows.push({ 'School Name': 'Total Cases',  'Applicant/Owner': privData.length });
+  rows.push({ 'School Name': 'Registered',   'Applicant/Owner': privData.filter(p=>p.st==='Registered').length });
+  rows.push({ 'School Name': 'Pending',      'Applicant/Owner': privData.filter(p=>p.st==='Pending').length });
+  rows.push({ 'School Name': 'Rejected',     'Applicant/Owner': privData.filter(p=>p.st==='Rejected').length });
+  rows.push({ 'School Name': 'Renewal',      'Applicant/Owner': privData.filter(p=>p.st==='Renewal').length });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:4},{wch:28},{wch:22},{wch:12},{wch:20},{wch:16},{wch:14},{wch:14},{wch:20},{wch:14},{wch:28}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Private Schools');
+  const fname = `PrivateSchools_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast(`Exported as "${fname}"`, 'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT — seed with sample data if first time
+// ═══════════════════════════════════════════════════════════════
+const SEED = [
+  {s:'Al-Huda Academy',      a:'Muhammad Iqbal',   cat:'Primary',          loc:'Chakri Bazar',    ad:'2024-01-15',noc:'2024-02-20',fee:'5000', ct:'Fresh Registration',st:'Registered',r:'NOC issued'},
+  {s:'Bright Future School', a:'Khalid Mehmood',   cat:'Middle',           loc:'Noon Morr',       ad:'2024-02-20',noc:'',          fee:'8000', ct:'Fresh Registration',st:'Pending',   r:'Inspection pending'},
+  {s:'The Knowledge Hub',    a:'Sadia Malik',      cat:'Secondary',        loc:'Rawat Road',      ad:'2024-03-01',noc:'2024-04-15',fee:'12000',ct:'Fresh Registration',st:'Registered',r:'All docs verified'},
+  {s:'Excel High School',    a:'Tariq Awan',       cat:'Higher Secondary', loc:'Sihala Chowk',   ad:'2024-03-10',noc:'',          fee:'15000',ct:'Fresh Registration',st:'Rejected',  r:'Building not suitable'},
+  {s:'Stars Academy',        a:'Amna Kausar',      cat:'Primary',          loc:'Tarlai Kalan',   ad:'2024-04-01',noc:'2024-05-01',fee:'5000', ct:'Renewal',           st:'Registered',r:'Annual renewal'},
+  {s:'Future Leaders School',a:'Waqar Ahmed',      cat:'Middle',           loc:'Dhoke Kala Khan',ad:'2024-04-15',noc:'',          fee:'8000', ct:'Fresh Registration',st:'Pending',   r:'Under process DEO'},
+  {s:'Green Crescent School',a:'Rukhsana Perveen', cat:'Primary',          loc:'Bhara Kahu',     ad:'2024-05-01',noc:'2024-06-10',fee:'5000', ct:'Fresh Registration',st:'Registered',r:'Approved'},
+  {s:'The Beacon School',    a:'Imtiaz Hussain',   cat:'Middle',           loc:'Chakbeli Road',  ad:'2024-05-20',noc:'',          fee:'0',    ct:'Fresh Registration',st:'Pending',   r:'Fee not deposited'},
+  {s:'National Grammar Sch.',a:'Shehzad Ali',      cat:'Secondary',        loc:'Kallar Syedan Rd',ad:'2024-06-01',noc:'',         fee:'12000',ct:'Fresh Registration',st:'Rejected',  r:'NOC from landowner missing'},
+  {s:'Rainbow Kids School',  a:'Uzma Shah',        cat:'Primary',          loc:'Soan Valley',    ad:'2024-06-15',noc:'2024-07-20',fee:'5000', ct:'Fresh Registration',st:'Registered',r:'Completed'},
+  {s:'City Model School',    a:'Faisal Kamran',    cat:'Middle',           loc:'Mandra Bypass',  ad:'2024-07-01',noc:'',          fee:'8000', ct:'Renewal',           st:'Renewal',   r:'Docs submitted'},
+  {s:'Pak-Britain School',   a:'Nasir Mahmood',    cat:'Primary',          loc:'Rawat Mor',      ad:'2024-07-10',noc:'2024-08-01',fee:'5000', ct:'Fresh Registration',st:'Registered',r:'Verified & approved'},
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (loadStorage()) {
+    // existing saved data
+  } else {
+    // first time — load seed data and save
+    privData = SEED;
+    saveStorage();
+  }
+  renderTable();
+  initSearch('s6', 'pt');
+});
+</script>
+</body></html>

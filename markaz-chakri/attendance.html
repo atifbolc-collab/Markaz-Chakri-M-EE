@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Daily Attendance — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:28px 20px;text-align:center;cursor:pointer;transition:all var(--t);background:var(--bg2);margin-bottom:20px;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accentGlow)}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:36px;margin-bottom:8px}
+.upload-zone h4{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.upload-zone p{font-size:12px;color:var(--tx2)}
+.upload-zone .hint{margin-top:8px;font-size:11px;color:var(--tx3)}
+
+.tmpl-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.tmpl-box-left{display:flex;align-items:center;gap:12px}
+.tmpl-icon{font-size:26px}
+.tmpl-box h4{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.tmpl-box p{font-size:11.5px;color:var(--tx2)}
+
+.col-map{background:var(--accentGlow);border:1px solid rgba(47,128,237,.2);border-radius:var(--r);padding:11px 16px;font-size:12px;color:var(--tx2);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center}
+.col-map strong{color:var(--accent)}
+
+/* saved data banner */
+.saved-bar{background:rgba(47,128,237,.08);border:1px solid rgba(47,128,237,.25);border-radius:var(--r);padding:11px 16px;font-size:13px;color:var(--accent);display:none;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.saved-bar.show{display:flex}
+.saved-bar-left{display:flex;align-items:center;gap:10px}
+.saved-bar-actions{display:flex;gap:8px}
+
+/* upload section toggle */
+.upload-section{display:none}
+.upload-section.visible{display:block}
+.toggle-upload-btn{font-size:12px}
+
+/* date tab bar */
+.date-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.date-tab{padding:6px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--tx2);font-size:12px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.date-tab.active,.date-tab:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* change date modal */
+.date-selector{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO M-EE Markaz Chakri</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Daily Attendance</div><div class="tb-crumb">Markaz Chakri › <span>AEO Attendance</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Daily Attendance Register</h2><p>Assistant Education Officer — Markaz Chakri M-EE · Data saves automatically in browser</p><div class="gold-bar"></div></div>
+
+  <!-- ── SAVED DATA BANNER (shown when data exists) ── -->
+  <div class="saved-bar" id="savedBar">
+    <div class="saved-bar-left">
+      <span style="font-size:20px">💾</span>
+      <div>
+        <div id="savedBarText" style="font-weight:600">Staff list loaded from saved data</div>
+        <div id="savedBarSub" style="font-size:11px;color:var(--tx2);margin-top:2px">Last saved: —</div>
+      </div>
+    </div>
+    <div class="saved-bar-actions">
+      <button class="btn btn-o btn-sm toggle-upload-btn" onclick="toggleUpload()">📂 Upload New Excel</button>
+      <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err)" onclick="confirmClearAll()">🗑️ Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- ── UPLOAD SECTION (hidden when data already saved) ── -->
+  <div class="upload-section" id="uploadSection">
+
+    <div class="tmpl-box">
+      <div class="tmpl-box-left">
+        <div class="tmpl-icon">📋</div>
+        <div>
+          <h4>Step 1 — Download the Excel Template</h4>
+          <p>Fill your complete staff list once. After uploading, data saves permanently — no re-upload needed daily.</p>
+        </div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="downloadTemplate()">⬇️ Download Template (.xlsx)</button>
+    </div>
+
+    <div class="col-map">
+      <strong>📌 Required Columns:</strong>
+      <span>▸ <strong>Name</strong></span>
+      <span>▸ <strong>Designation</strong> (PST/SST/SESE/Head Teacher/AEO)</span>
+      <span>▸ <strong>School</strong></span>
+      <span>▸ <strong>InTime</strong> (08:00 or blank)</span>
+      <span>▸ <strong>Status</strong> (Present/Absent/Leave)</span>
+      <span>▸ <strong>Remarks</strong> (optional)</span>
+    </div>
+
+    <div class="upload-zone" id="uploadZone"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="xlsxInput" accept=".xlsx,.xls" onchange="handleFile(this.files[0])"/>
+      <div class="upload-icon">📂</div>
+      <h4>Step 2 — Click or Drag &amp; Drop your Excel file</h4>
+      <p>Accepted: <strong>.xlsx</strong> or <strong>.xls</strong></p>
+      <p class="hint">✅ Data will be saved in the browser — no re-upload needed next time.</p>
+    </div>
+
+  </div><!-- /upload-section -->
+
+  <!-- ── DATE TABS (last 5 saved dates) ── -->
+  <div id="dateTabs" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div style="font-size:12px;color:var(--tx3)">📅 Saved attendance dates (click to view/edit):</div>
+      <button class="btn btn-o btn-sm" onclick="openMo('moNewDate')">+ New Date</button>
+    </div>
+    <div class="date-tabs" id="dateTabsRow"></div>
+  </div>
+
+  <!-- ── STATS ── -->
+  <div class="stats">
+    <div class="sc ok"><div class="sc-icon">✅</div><div><div class="sc-val" id="cntPresent">0</div><div class="sc-lbl">Present Today</div></div></div>
+    <div class="sc w" ><div class="sc-icon">🏖️</div><div><div class="sc-val" id="cntLeave"  >0</div><div class="sc-lbl">On Leave</div></div></div>
+    <div class="sc e" ><div class="sc-icon">❌</div><div><div class="sc-val" id="cntAbsent" >0</div><div class="sc-lbl">Absent</div></div></div>
+    <div class="sc"   ><div class="sc-icon">👥</div><div><div class="sc-val" id="cntTotal"  >0</div><div class="sc-lbl">Total Staff</div></div></div>
+  </div>
+
+  <!-- ── TABLE ── -->
+  <div class="card">
+    <div class="card-hd">
+      <h3>📋 Attendance — <span id="attDate" style="color:var(--gold)"></span></h3>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <div class="srch"><span>🔍</span><input id="s1" placeholder="Search staff…"/></div>
+        <select class="fc" style="width:130px" onchange="filterStatus(this.value)">
+          <option value="">All Status</option>
+          <option>Present</option><option>Absent</option><option>Leave</option>
+        </select>
+        <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+        <button class="btn btn-o btn-sm" onclick="exportToExcel()">⬇️ Export</button>
+        <button class="btn btn-p btn-sm" onclick="openMo('moMark')">+ Add Row</button>
+      </div>
+    </div>
+
+    <div id="emptyState" style="padding:52px;text-align:center;color:var(--tx3)">
+      <div style="font-size:52px;margin-bottom:14px">📂</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">No attendance data loaded</div>
+      <div style="font-size:12px">Download the template above, fill your staff list, then upload once.</div>
+    </div>
+
+    <div class="tbl-wrap" id="tableWrap" style="display:none">
+      <table id="at">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>Designation</th><th>School / Station</th><th>In-Time</th><th>Status</th><th>Remarks</th><th>Change Status</th></tr>
+        </thead>
+        <tbody id="attBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- ── ADD ROW MODAL ── -->
+<div class="mo" id="moMark">
+  <div class="mo-box">
+    <div class="mo-hd"><h3>Add Attendance Record</h3><button class="mo-x" onclick="closeMo('moMark')">✕</button></div>
+    <div class="fg"><label class="fl">Staff Name</label><input class="fc" id="newName" placeholder="Full name"/></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Designation</label>
+        <select class="fc" id="newDesig"><option>PST</option><option>SST</option><option>SESE</option><option>Head Teacher</option><option>AEO</option></select>
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fc" id="newStatus"><option>Present</option><option>Absent</option><option>Leave</option></select>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">In-Time</label><input class="fc" type="time" id="newTime"/></div>
+      <div class="fg"><label class="fl">School</label><input class="fc" id="newSchool" placeholder="School name"/></div>
+    </div>
+    <div class="fg"><label class="fl">Remarks</label><input class="fc" id="newRemarks" placeholder="Optional"/></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="addRecord()">Save Record</button>
+  </div>
+</div>
+
+<!-- ── NEW DATE MODAL ── -->
+<div class="mo" id="moNewDate">
+  <div class="mo-box">
+    <div class="mo-hd"><h3>Open / Create Attendance for Date</h3><button class="mo-x" onclick="closeMo('moNewDate')">✕</button></div>
+    <div class="fg">
+      <label class="fl">Select Date</label>
+      <input class="fc" type="date" id="newDatePicker"/>
+    </div>
+    <p style="font-size:12px;color:var(--tx2);margin-bottom:16px">
+      If attendance already exists for that date it will open it.<br/>
+      If not, a fresh copy of your staff list will be created for that date.
+    </p>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="openDate()">Open Attendance →</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  STORAGE KEYS
+//  mee_staff_master  → base staff list (array, from Excel upload)
+//  mee_att_{date}    → attendance for each date (object keyed by YYYY-MM-DD)
+//  mee_att_lastSaved → ISO timestamp of last save
+// ═══════════════════════════════════════════════════════════════
+
+const MASTER_KEY   = 'mee_staff_master';
+const LAST_SAVED   = 'mee_att_lastSaved';
+const ATT_PREFIX   = 'mee_att_';
+
+const stBadge = { Present:'b-ok', Absent:'b-e', Leave:'b-w' };
+
+let attData    = [];   // current date's attendance rows
+let currentDate = todayKey();   // YYYY-MM-DD string
+
+// ── HELPERS ──────────────────────────────────────────────────
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function friendlyDate(key) {
+  // key = YYYY-MM-DD
+  const [y, m, d] = key.split('-');
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString('en-PK', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+
+function attKey(dateKey) { return ATT_PREFIX + dateKey; }
+
+function allSavedDates() {
+  // return sorted array of date keys that have saved attendance
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(ATT_PREFIX)) keys.push(k.replace(ATT_PREFIX, ''));
+  }
+  return keys.sort().reverse(); // newest first
+}
+
+// ── SAVE CURRENT DATE ATTENDANCE ─────────────────────────────
+function saveCurrentAttendance() {
+  if (!attData.length) return;
+  localStorage.setItem(attKey(currentDate), JSON.stringify(attData));
+  localStorage.setItem(LAST_SAVED, new Date().toISOString());
+  updateSavedBar();
+}
+
+// ── LOAD ATTENDANCE FOR A DATE ────────────────────────────────
+function loadDateAttendance(dateKey) {
+  currentDate = dateKey;
+
+  const saved = localStorage.getItem(attKey(dateKey));
+  if (saved) {
+    // existing record for this date
+    attData = JSON.parse(saved);
+    toast(`Attendance for ${friendlyDate(dateKey)} loaded.`, 'ok');
+  } else {
+    // no record — create fresh copy from master list with all Present
+    const master = localStorage.getItem(MASTER_KEY);
+    if (master) {
+      const base = JSON.parse(master);
+      attData = base.map(s => ({ ...s, st:'Present', t:'08:00', r:'—' }));
+      saveCurrentAttendance();
+      toast(`New attendance sheet created for ${friendlyDate(dateKey)}.`, 'info');
+    } else {
+      attData = [];
+      toast('No staff master list found. Please upload Excel first.', 'warn');
+    }
+  }
+
+  document.getElementById('attDate').textContent = friendlyDate(dateKey);
+  renderTable();
+  updateStats();
+  showTable();
+  renderDateTabs();
+  initSearch('s1', 'at');
+}
+
+// ── OPEN DATE FROM MODAL ──────────────────────────────────────
+function openDate() {
+  const val = document.getElementById('newDatePicker').value;
+  if (!val) { toast('Please select a date.', 'warn'); return; }
+  closeMo('moNewDate');
+  loadDateAttendance(val);
+}
+
+// ── DATE TABS ─────────────────────────────────────────────────
+function renderDateTabs() {
+  const dates = allSavedDates().slice(0, 7); // show last 7 dates
+  const row   = document.getElementById('dateTabsRow');
+  if (!dates.length) { document.getElementById('dateTabs').style.display = 'none'; return; }
+  document.getElementById('dateTabs').style.display = '';
+  row.innerHTML = dates.map(d =>
+    `<button class="date-tab ${d === currentDate ? 'active' : ''}"
+             onclick="loadDateAttendance('${d}')">${friendlyDate(d)}</button>`
+  ).join('');
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('attBody');
+  tbody.innerHTML = '';
+  attData.forEach((a, i) => {
+    tbody.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${a.n}</strong></td>
+      <td>${a.d}</td>
+      <td>${a.s}</td>
+      <td id="time${i}">${a.t}</td>
+      <td><span class="b ${stBadge[a.st] || 'b-m'}" id="badge${i}">${a.st}</span></td>
+      <td>${a.r}</td>
+      <td>
+        <select class="fc" style="width:100px;padding:4px 8px;font-size:11px"
+                onchange="changeStatus(${i}, this.value)">
+          <option ${a.st === 'Present' ? 'selected' : ''}>Present</option>
+          <option ${a.st === 'Absent'  ? 'selected' : ''}>Absent</option>
+          <option ${a.st === 'Leave'   ? 'selected' : ''}>Leave</option>
+        </select>
+      </td>
+    </tr>`;
+  });
+}
+
+// ── UPDATE STATS ──────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('cntPresent').textContent = attData.filter(a => a.st === 'Present').length;
+  document.getElementById('cntAbsent').textContent  = attData.filter(a => a.st === 'Absent').length;
+  document.getElementById('cntLeave').textContent   = attData.filter(a => a.st === 'Leave').length;
+  document.getElementById('cntTotal').textContent   = attData.length;
+}
+
+// ── CHANGE STATUS & AUTO-SAVE ─────────────────────────────────
+function changeStatus(i, val) {
+  attData[i].st = val;
+  if (val !== 'Present') attData[i].t = '—';
+  else attData[i].t = '08:00';
+
+  const badge = document.getElementById('badge' + i);
+  const timeEl = document.getElementById('time' + i);
+  if (badge) { badge.className = `b ${stBadge[val] || 'b-m'}`; badge.textContent = val; }
+  if (timeEl) timeEl.textContent = attData[i].t;
+
+  updateStats();
+  saveCurrentAttendance();   // ← AUTO-SAVE on every status change
+  toast(`${attData[i].n} → ${val} · Saved ✓`, 'ok');
+}
+
+// ── FILTER ────────────────────────────────────────────────────
+function filterStatus(val) {
+  document.querySelectorAll('#at tbody tr').forEach(row => {
+    row.style.display = (!val || row.textContent.includes(val)) ? '' : 'none';
+  });
+}
+
+// ── ADD MANUAL ROW ────────────────────────────────────────────
+function addRecord() {
+  const name   = document.getElementById('newName').value.trim();
+  const school = document.getElementById('newSchool').value.trim();
+  if (!name || !school) { toast('Name and School are required.', 'warn'); return; }
+
+  const rec = {
+    n:  name,
+    d:  document.getElementById('newDesig').value,
+    s:  school,
+    t:  document.getElementById('newTime').value || '—',
+    st: document.getElementById('newStatus').value,
+    r:  document.getElementById('newRemarks').value.trim() || '—',
+  };
+  attData.push(rec);
+
+  // also add to master if not already there
+  const master = JSON.parse(localStorage.getItem(MASTER_KEY) || '[]');
+  if (!master.find(m => m.n.toLowerCase() === name.toLowerCase())) {
+    master.push({ n: rec.n, d: rec.d, s: rec.s });
+    localStorage.setItem(MASTER_KEY, JSON.stringify(master));
+  }
+
+  renderTable(); updateStats();
+  showTable();
+  initSearch('s1', 'at');
+  saveCurrentAttendance();
+  closeMo('moMark');
+  toast(`Record added for ${name} · Saved ✓`, 'ok');
+  ['newName', 'newSchool', 'newTime', 'newRemarks'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ── SHOW TABLE / HIDE EMPTY ───────────────────────────────────
+function showTable() {
+  document.getElementById('emptyState').style.display = attData.length ? 'none' : '';
+  document.getElementById('tableWrap').style.display  = attData.length ? ''     : 'none';
+}
+
+// ── SAVED BAR ─────────────────────────────────────────────────
+function updateSavedBar() {
+  const master = localStorage.getItem(MASTER_KEY);
+  const bar    = document.getElementById('savedBar');
+  if (master) {
+    bar.classList.add('show');
+    const count = JSON.parse(master).length;
+    document.getElementById('savedBarText').textContent =
+      `💾 ${count} staff in master list · Attendance auto-saves on every change`;
+    const ls = localStorage.getItem(LAST_SAVED);
+    document.getElementById('savedBarSub').textContent = ls
+      ? 'Last saved: ' + new Date(ls).toLocaleString('en-PK')
+      : '';
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+// ── TOGGLE UPLOAD SECTION ─────────────────────────────────────
+function toggleUpload() {
+  const sec = document.getElementById('uploadSection');
+  sec.classList.toggle('visible');
+}
+
+// ── CONFIRM CLEAR ALL ─────────────────────────────────────────
+function confirmClearAll() {
+  if (confirm('⚠️ This will delete ALL saved attendance data and the staff list.\n\nAre you sure?')) {
+    // remove all mee_ keys
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('mee_')) toRemove.push(k);
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+    attData = [];
+    renderTable(); updateStats(); showTable();
+    document.getElementById('savedBar').classList.remove('show');
+    document.getElementById('uploadSection').classList.add('visible');
+    document.getElementById('dateTabs').style.display = 'none';
+    document.getElementById('dateTabsRow').innerHTML  = '';
+    document.getElementById('attDate').textContent    = friendlyDate(todayKey());
+    toast('All data cleared. Please upload Excel again.', 'info');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  EXCEL UPLOAD
+// ════════════════════════════════════════════════════════════════
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!file.name.match(/\.(xlsx|xls)$/i)) {
+    toast('Please upload a .xlsx or .xls file only.', 'err'); return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb   = XLSX.read(new Uint8Array(e.target.result), { type:'array' });
+      const ws   = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
+
+      if (!rows.length) { toast('Excel file has no data rows.', 'err'); return; }
+
+      const parsed = rows.map(row => {
+        const r = {};
+        Object.keys(row).forEach(k => {
+          r[k.trim().toLowerCase().replace(/\s+/g, '')] = String(row[k]).trim();
+        });
+        const raw     = r['status'] || 'Present';
+        const st      = raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+        const validSt = ['Present','Absent','Leave'].includes(st) ? st : 'Present';
+        return {
+          n:  r['name'] || r['staffname'] || r['teachername'] || '—',
+          d:  r['designation'] || r['post'] || '—',
+          s:  r['school'] || r['station'] || r['posting'] || '—',
+          t:  r['intime'] || r['time'] || '—',
+          st: validSt,
+          r:  r['remarks'] || r['remark'] || '—',
+        };
+      }).filter(a => a.n && a.n !== '—' && !a.n.startsWith('(Add'));
+
+      if (!parsed.length) { toast('No valid rows found. Check column names.', 'err'); return; }
+
+      // ── Save master staff list (name, designation, school only)
+      const master = parsed.map(p => ({ n: p.n, d: p.d, s: p.s }));
+      localStorage.setItem(MASTER_KEY, JSON.stringify(master));
+
+      // ── Save attendance for today
+      attData = parsed;
+      saveCurrentAttendance();
+
+      renderTable(); updateStats(); showTable(); renderDateTabs();
+      updateSavedBar();
+      document.getElementById('uploadSection').classList.remove('visible');
+      initSearch('s1', 'at');
+      toast(`${parsed.length} records saved! No re-upload needed next time.`, 'ok');
+
+    } catch(err) {
+      toast('Error reading file. Ensure it is a valid Excel file.', 'err');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  EXPORT & TEMPLATE
+// ════════════════════════════════════════════════════════════════
+
+function exportToExcel() {
+  if (!attData.length) { toast('No data to export.', 'warn'); return; }
+  const today = friendlyDate(currentDate);
+  const rows  = attData.map((a, i) => ({
+    '#': i + 1, 'Name': a.n, 'Designation': a.d, 'School': a.s,
+    'InTime': a.t, 'Status': a.st, 'Remarks': a.r, 'Date': today,
+  }));
+  rows.push({});
+  rows.push({ 'Name': '--- SUMMARY ---' });
+  rows.push({ 'Name': 'Present', 'Designation': attData.filter(a => a.st === 'Present').length });
+  rows.push({ 'Name': 'Absent',  'Designation': attData.filter(a => a.st === 'Absent').length });
+  rows.push({ 'Name': 'Leave',   'Designation': attData.filter(a => a.st === 'Leave').length });
+  rows.push({ 'Name': 'Total',   'Designation': attData.length });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Attendance');
+  const fname = `Attendance_${currentDate}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast(`Exported as "${fname}"`, 'ok');
+}
+
+function downloadTemplate() {
+  const tmpl = [
+    { Name:'Muhammad Atif',  Designation:'AEO', School:'Markaz Chakri M-EE', InTime:'08:00', Status:'Present', Remarks:'' },
+    { Name:'Ghulam Mustafa', Designation:'SST', School:'GGPS Chakri',        InTime:'08:15', Status:'Present', Remarks:'' },
+    { Name:'Rukhsana Bibi',  Designation:'PST', School:'GGPS Noon',          InTime:'',      Status:'Leave',   Remarks:'Medical Leave' },
+    { Name:'Tariq Mehmood',  Designation:'SST', School:'GPS Kallar',         InTime:'08:05', Status:'Present', Remarks:'' },
+    { Name:'Nasreen Akhtar', Designation:'PST', School:'GGPS Tarlai',        InTime:'',      Status:'Absent',  Remarks:'Unexplained' },
+    { Name:'(Add more staff rows below)', Designation:'', School:'', InTime:'', Status:'Present', Remarks:'' },
+  ];
+  const ws = XLSX.utils.json_to_sheet(tmpl);
+  ws['!cols'] = [{ wch:30 },{ wch:16 },{ wch:28 },{ wch:10 },{ wch:12 },{ wch:24 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+  XLSX.writeFile(wb, 'Attendance_Template.xlsx');
+  toast('Template downloaded! Fill it and upload above.', 'ok');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  INIT — runs on page load
+// ════════════════════════════════════════════════════════════════
+function init() {
+  // set date picker default to today
+  document.getElementById('newDatePicker').value = todayKey();
+  document.getElementById('attDate').textContent = friendlyDate(todayKey());
+
+  const master = localStorage.getItem(MASTER_KEY);
+
+  if (master) {
+    // Staff list exists — try loading today's attendance
+    updateSavedBar();
+    loadDateAttendance(todayKey());
+    // if today has no data yet, it auto-creates from master (handled inside loadDateAttendance)
+  } else {
+    // First time — show upload section
+    document.getElementById('uploadSection').classList.add('visible');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSearch('s1', 'at');
+  init();
+});
+</script>
+</body>
+</html>

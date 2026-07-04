@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Vacancy Position — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+/* ── UPLOAD ── */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:26px 20px;text-align:center;cursor:pointer;transition:all var(--t);background:var(--bg2);margin-bottom:18px;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accentGlow)}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:34px;margin-bottom:7px}
+.upload-zone h4{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.upload-zone p{font-size:12px;color:var(--tx2)}
+.upload-zone .hint{margin-top:7px;font-size:11px;color:var(--tx3)}
+
+.tmpl-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.tmpl-box-left{display:flex;align-items:center;gap:11px}
+.tmpl-box h4{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px}
+.tmpl-box p{font-size:11px;color:var(--tx2)}
+
+.col-map{background:var(--accentGlow);border:1px solid rgba(47,128,237,.2);border-radius:var(--r);padding:10px 16px;font-size:11.5px;color:var(--tx2);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.col-map strong{color:var(--accent)}
+
+.saved-bar{background:rgba(47,128,237,.08);border:1px solid rgba(47,128,237,.25);border-radius:var(--r);padding:10px 16px;font-size:13px;color:var(--accent);display:none;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.saved-bar.show{display:flex}
+.saved-bar-left{display:flex;align-items:center;gap:10px}
+.saved-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.upload-section{display:none}.upload-section.visible{display:block}
+
+/* ── SCHOOL CARD DASHBOARD ── */
+.school-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:22px}
+.school-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:all var(--t)}
+.school-card:hover{border-color:var(--border2);box-shadow:var(--shadow)}
+.sc-head{padding:13px 16px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sc-head h4{font-size:13px;font-weight:600;color:var(--tx);margin:0}
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+.sc-stat{padding:11px 8px;text-align:center;border-right:1px solid var(--border)}
+.sc-stat:last-child{border-right:none}
+.sc-stat-val{font-size:18px;font-weight:700;line-height:1}
+.sc-stat-lbl{font-size:9.5px;color:var(--tx3);margin-top:3px;text-transform:uppercase;letter-spacing:.4px}
+.sc-stat.sanctioned .sc-stat-val{color:var(--accent)}
+.sc-stat.working    .sc-stat-val{color:var(--ok)}
+.sc-stat.vacant     .sc-stat-val{color:var(--err)}
+.sc-stat.abolished  .sc-stat-val{color:var(--warn)}
+.sc-posts{padding:10px 16px;display:flex;flex-direction:column;gap:5px}
+.sc-post-row{display:flex;align-items:center;justify-content:space-between;font-size:11.5px}
+.sc-post-name{color:var(--tx2);flex:1}
+.sc-post-nums{display:flex;gap:10px;flex-shrink:0}
+.sc-post-nums span{min-width:22px;text-align:center;font-size:11px;font-weight:600}
+.sc-post-nums .pv{color:var(--err)}
+.sc-post-nums .pw{color:var(--ok)}
+.sc-post-nums .ps{color:var(--tx3)}
+.sc-post-nums .pa{color:var(--warn)}
+.sc-post-hdr{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--tx3);padding:0 16px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.sc-post-hdr-nums{display:flex;gap:10px}
+.sc-post-hdr-nums span{min-width:22px;text-align:center}
+
+/* ── MARKAZ SUMMARY CARD ── */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.sum-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px 16px;text-align:center;transition:all var(--t)}
+.sum-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.sum-val{font-size:28px;font-weight:700;line-height:1;margin-bottom:5px}
+.sum-lbl{font-size:11px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px}
+.sum-card.total    .sum-val{color:var(--accent)}
+.sum-card.sanc     .sum-val{color:var(--tx)}
+.sum-card.working  .sum-val{color:var(--ok)}
+.sum-card.vacant   .sum-val{color:var(--err)}
+.sum-card.abol     .sum-val{color:var(--warn)}
+.sum-card.schools  .sum-val{color:var(--gold)}
+
+/* ── POST BREAKDOWN TABLE IN SUMMARY ── */
+.post-breakdown{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.post-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;display:flex;align-items:center;justify-content:space-between}
+.post-item-name{font-size:12px;color:var(--tx2)}
+.post-item-vals{display:flex;gap:10px;font-size:12px;font-weight:600}
+.post-item-vals .piv{color:var(--err)}
+.post-item-vals .piw{color:var(--ok)}
+.post-item-vals .pis{color:var(--tx3)}
+
+/* ── VIEW TOGGLE ── */
+.view-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.vtab{padding:7px 18px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--tx2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.vtab.active,.vtab:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.view-section{display:none}.view-section.active{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Chakri M-EE</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Vacancy Position</div><div class="tb-crumb">Markaz Chakri › <span>Vacancies</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Vacancy Position</h2><p>School-wise sanctioned, working, vacant &amp; abolished posts — Markaz Chakri M-EE</p><div class="gold-bar"></div></div>
+
+  <!-- SAVED BAR -->
+  <div class="saved-bar" id="savedBar">
+    <div class="saved-bar-left">
+      <span style="font-size:20px">💾</span>
+      <div>
+        <div id="savedBarText" style="font-weight:600">Vacancy data loaded from saved data</div>
+        <div id="savedBarSub" style="font-size:11px;color:var(--tx2);margin-top:2px">Last saved: —</div>
+      </div>
+    </div>
+    <div class="saved-bar-actions">
+      <button class="btn btn-o btn-sm" onclick="toggleUpload()">📂 Upload New Excel</button>
+      <button class="btn btn-o btn-sm" onclick="exportToExcel()">⬇️ Export</button>
+      <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err)" onclick="confirmClear()">🗑️ Clear</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD SECTION -->
+  <div class="upload-section" id="uploadSection">
+    <div class="tmpl-box">
+      <div class="tmpl-box-left">
+        <div style="font-size:26px">📋</div>
+        <div>
+          <h4>Step 1 — Download Excel Template</h4>
+          <p>Fill school-wise post data. Upload once — saves permanently in browser.</p>
+        </div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="downloadTemplate()">⬇️ Download Template (.xlsx)</button>
+    </div>
+    <div class="col-map">
+      <strong>📌 Required Columns:</strong>
+      <span>▸ <strong>School</strong> (school name — fill only on first row of each school)</span>
+      <span>▸ <strong>Post</strong> (e.g. PST, SST, ESE ARTS)</span>
+      <span>▸ <strong>Sanctioned</strong></span>
+      <span>▸ <strong>Working</strong></span>
+      <span>▸ <strong>Vacant</strong></span>
+      <span>▸ <strong>Abolished</strong></span>
+    </div>
+    <div class="upload-zone" id="uploadZone"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="xlsxInput" accept=".xlsx,.xls" onchange="handleFile(this.files[0])"/>
+      <div class="upload-icon">📂</div>
+      <h4>Step 2 — Click or Drag &amp; Drop your Excel file</h4>
+      <p>Accepted: <strong>.xlsx</strong> or <strong>.xls</strong></p>
+      <p class="hint">✅ Data saves in browser — no re-upload needed next time.</p>
+    </div>
+  </div>
+
+  <!-- TOP STATS (Markaz Summary) -->
+  <div class="summary-grid" id="summaryGrid" style="display:none">
+    <div class="sum-card schools"><div class="sum-val" id="smSchools">0</div><div class="sum-lbl">Total Schools</div></div>
+    <div class="sum-card sanc"  ><div class="sum-val" id="smSanc"   >0</div><div class="sum-lbl">Sanctioned Posts</div></div>
+    <div class="sum-card working"><div class="sum-val" id="smWork"  >0</div><div class="sum-lbl">Working Posts</div></div>
+    <div class="sum-card vacant" ><div class="sum-val" id="smVac"   >0</div><div class="sum-lbl">Vacant Posts</div></div>
+    <div class="sum-card abol"   ><div class="sum-val" id="smAbol"  >0</div><div class="sum-lbl">Abolished Posts</div></div>
+  </div>
+
+  <!-- VIEW TOGGLE TABS -->
+  <div class="view-tabs" id="viewTabs" style="display:none">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="vtab active" onclick="switchView('cards',this)">🏫 School-wise Dashboard</button>
+      <button class="vtab" onclick="switchView('table',this)">📋 Detail Table</button>
+      <button class="vtab" onclick="switchView('summary',this)">📊 Markaz Summary</button>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap">
+      <div class="srch"><span>🔍</span><input id="schoolSearch" placeholder="Search school…" oninput="searchSchools(this.value)"/></div>
+      <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+    </div>
+  </div>
+
+  <!-- ══ VIEW 1: SCHOOL-WISE CARD DASHBOARD ══ -->
+  <div class="view-section active" id="view-cards">
+    <div class="school-cards" id="schoolCards">
+      <div style="padding:48px;text-align:center;color:var(--tx3);grid-column:1/-1">
+        <div style="font-size:48px;margin-bottom:12px">📂</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:5px">No data loaded</div>
+        <div style="font-size:12px">Upload your Excel file above to see school-wise vacancy dashboard.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW 2: DETAIL TABLE ══ -->
+  <div class="view-section" id="view-table">
+    <div class="card">
+      <div class="card-hd">
+        <h3>🪑 Vacancy Detail — All Posts</h3>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <select class="fc" style="width:130px" onchange="filterCol('vt',this.value)" id="postFilter">
+            <option value="">All Posts</option>
+          </select>
+          <button class="btn btn-o btn-sm" onclick="openMo('moVac')">+ Add Row</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="vt">
+          <thead><tr><th>#</th><th>School Name</th><th>Post</th><th>Sanctioned</th><th>Working</th><th>Vacant</th><th>Abolished</th><th>Actions</th></tr></thead>
+          <tbody id="vacBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW 3: MARKAZ SUMMARY ══ -->
+  <div class="view-section" id="view-summary">
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-hd"><h3>📊 Markaz-wise Post Summary</h3><button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button></div>
+      <div class="tbl-wrap">
+        <table id="summaryTable">
+          <thead><tr><th>#</th><th>School Name</th><th>Sanctioned</th><th>Working</th><th>Vacant</th><th>Abolished</th><th>Vacancy %</th></tr></thead>
+          <tbody id="summaryBody"></tbody>
+          <tfoot id="summaryFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>📌 Post-wise Breakdown (Markaz Total)</h3></div>
+      <div class="card-bd">
+        <div class="post-breakdown" id="postBreakdown"></div>
+      </div>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- ADD/EDIT VACANCY MODAL -->
+<div class="mo" id="moVac">
+  <div class="mo-box">
+    <div class="mo-hd"><h3 id="moVacTitle">Add Vacancy Record</h3><button class="mo-x" onclick="closeMo('moVac')">✕</button></div>
+    <div class="fg"><label class="fl">School Name</label><input class="fc" id="vSchool" placeholder="School name"/></div>
+    <div class="fg"><label class="fl">Post</label><input class="fc" id="vPost" placeholder="e.g. PST, SST, ESE ARTS"/></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Sanctioned</label><input class="fc" type="number" id="vSan" min="0" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Working</label><input class="fc" type="number" id="vWrk" min="0" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Vacant</label><input class="fc" type="number" id="vVac" min="0" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Abolished</label><input class="fc" type="number" id="vAbol" min="0" placeholder="0"/></div>
+    </div>
+    <input type="hidden" id="vEditIdx" value="-1"/>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="saveVacRow()">Save Record</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  DATA MODEL
+//  vacRows: flat array of {school, post, san, wrk, vac, abol}
+//  schools: grouped object { schoolName: [ {post,san,wrk,vac,abol}, ... ] }
+// ═══════════════════════════════════════════════════════════════
+const VAC_KEY    = 'mee_vacancy';
+const VAC_SAVED  = 'mee_vacancy_savedAt';
+let   vacRows    = [];   // flat rows
+
+// ── STORAGE ───────────────────────────────────────────────────
+function saveStorage() {
+  localStorage.setItem(VAC_KEY,   JSON.stringify(vacRows));
+  localStorage.setItem(VAC_SAVED, new Date().toISOString());
+  updateSavedBar();
+}
+function loadStorage() {
+  const raw = localStorage.getItem(VAC_KEY);
+  if (raw) { vacRows = JSON.parse(raw); return true; }
+  return false;
+}
+
+// ── SAVED BAR ─────────────────────────────────────────────────
+function updateSavedBar() {
+  const bar = document.getElementById('savedBar');
+  if (!vacRows.length) { bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  const schools = [...new Set(vacRows.map(r => r.school))].length;
+  document.getElementById('savedBarText').textContent =
+    `💾 ${vacRows.length} post records across ${schools} schools saved`;
+  const ts = localStorage.getItem(VAC_SAVED);
+  document.getElementById('savedBarSub').textContent = ts
+    ? 'Last saved: ' + new Date(ts).toLocaleString('en-PK') : '';
+}
+function toggleUpload() {
+  document.getElementById('uploadSection').classList.toggle('visible');
+}
+function confirmClear() {
+  if (!confirm('Delete ALL saved vacancy data?')) return;
+  vacRows = [];
+  localStorage.removeItem(VAC_KEY);
+  localStorage.removeItem(VAC_SAVED);
+  document.getElementById('savedBar').classList.remove('show');
+  document.getElementById('uploadSection').classList.add('visible');
+  document.getElementById('summaryGrid').style.display = 'none';
+  document.getElementById('viewTabs').style.display    = 'none';
+  renderCards([]); renderTable([]); renderSummary([]);
+  toast('All data cleared.', 'info');
+}
+
+// ── GROUP BY SCHOOL ───────────────────────────────────────────
+function groupBySchool(rows) {
+  const map = {};
+  rows.forEach(r => {
+    if (!map[r.school]) map[r.school] = [];
+    map[r.school].push(r);
+  });
+  return map;
+}
+
+// ── COMPUTE SCHOOL TOTALS ─────────────────────────────────────
+function schoolTotal(posts) {
+  return posts.reduce((acc, p) => ({
+    san:  acc.san  + (p.san  || 0),
+    wrk:  acc.wrk  + (p.wrk  || 0),
+    vac:  acc.vac  + (p.vac  || 0),
+    abol: acc.abol + (p.abol || 0),
+  }), { san:0, wrk:0, vac:0, abol:0 });
+}
+
+// ── UPDATE MARKAZ SUMMARY STATS ───────────────────────────────
+function updateSummaryStats() {
+  const schools = groupBySchool(vacRows);
+  const names   = Object.keys(schools);
+  const tot = vacRows.reduce((a,r)=>({
+    san:  a.san  + (r.san||0),
+    wrk:  a.wrk  + (r.wrk||0),
+    vac:  a.vac  + (r.vac||0),
+    abol: a.abol + (r.abol||0),
+  }),{san:0,wrk:0,vac:0,abol:0});
+
+  document.getElementById('smSchools').textContent = names.length;
+  document.getElementById('smSanc').textContent    = tot.san;
+  document.getElementById('smWork').textContent    = tot.wrk;
+  document.getElementById('smVac').textContent     = tot.vac;
+  document.getElementById('smAbol').textContent    = tot.abol;
+  document.getElementById('summaryGrid').style.display = '';
+  document.getElementById('viewTabs').style.display    = '';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  VIEW 1 — SCHOOL CARD DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderCards(rows) {
+  const schools  = groupBySchool(rows);
+  const names    = Object.keys(schools);
+  const container = document.getElementById('schoolCards');
+
+  if (!names.length) {
+    container.innerHTML = `<div style="padding:48px;text-align:center;color:var(--tx3);grid-column:1/-1">
+      <div style="font-size:48px;margin-bottom:12px">📂</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:5px">No data loaded</div>
+      <div style="font-size:12px">Upload your Excel file above.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = names.map(name => {
+    const posts = schools[name];
+    const tot   = schoolTotal(posts);
+    const vacPct = tot.san > 0 ? Math.round((tot.vac / tot.san) * 100) : 0;
+
+    const postRows = posts.map(p => `
+      <div class="sc-post-row">
+        <span class="sc-post-name">${p.post}</span>
+        <div class="sc-post-nums">
+          <span class="ps" title="Sanctioned">${p.san}</span>
+          <span class="pw" title="Working">${p.wrk}</span>
+          <span class="pv" title="Vacant">${p.vac}</span>
+          <span class="pa" title="Abolished">${p.abol}</span>
+        </div>
+      </div>`).join('');
+
+    const vacBadge = tot.vac > 0
+      ? `<span class="b b-e">${tot.vac} Vacant</span>`
+      : `<span class="b b-ok">No Vacancy</span>`;
+
+    return `
+    <div class="school-card" data-school="${name.toLowerCase()}">
+      <div class="sc-head">
+        <h4>🏫 ${name}</h4>
+        ${vacBadge}
+      </div>
+      <div class="sc-stats">
+        <div class="sc-stat sanctioned"><div class="sc-stat-val">${tot.san}</div><div class="sc-stat-lbl">Sanctioned</div></div>
+        <div class="sc-stat working"   ><div class="sc-stat-val">${tot.wrk}</div><div class="sc-stat-lbl">Working</div></div>
+        <div class="sc-stat vacant"    ><div class="sc-stat-val">${tot.vac}</div><div class="sc-stat-lbl">Vacant</div></div>
+        <div class="sc-stat abolished" ><div class="sc-stat-val">${tot.abol}</div><div class="sc-stat-lbl">Abolished</div></div>
+      </div>
+      <div class="sc-post-hdr">
+        <span>Post</span>
+        <div class="sc-post-hdr-nums">
+          <span title="Sanctioned" style="color:var(--tx3)">San</span>
+          <span title="Working"    style="color:var(--ok)">Wrk</span>
+          <span title="Vacant"     style="color:var(--err)">Vac</span>
+          <span title="Abolished"  style="color:var(--warn)">Abol</span>
+        </div>
+      </div>
+      <div class="sc-posts">${postRows}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  VIEW 2 — DETAIL TABLE
+// ═══════════════════════════════════════════════════════════════
+function renderTable(rows) {
+  const tbody = document.getElementById('vacBody');
+  tbody.innerHTML = '';
+  rows.forEach((r, i) => {
+    const vacColor = r.vac > 0 ? 'var(--err)' : 'var(--ok)';
+    tbody.innerHTML += `<tr>
+      <td>${i+1}</td>
+      <td><strong>${r.school}</strong></td>
+      <td>${r.post}</td>
+      <td style="color:var(--accent);font-weight:600">${r.san}</td>
+      <td style="color:var(--ok);font-weight:600">${r.wrk}</td>
+      <td style="color:${vacColor};font-weight:700">${r.vac}</td>
+      <td style="color:var(--warn);font-weight:600">${r.abol}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-o btn-sm" onclick="editVac(${i})" title="Edit">✏️</button>
+        <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err);margin-left:4px" onclick="deleteVac(${i})" title="Delete">🗑️</button>
+      </td>
+    </tr>`;
+  });
+
+  // populate post filter dropdown
+  const posts = [...new Set(rows.map(r => r.post))].sort();
+  const sel   = document.getElementById('postFilter');
+  const cur   = sel.value;
+  sel.innerHTML = '<option value="">All Posts</option>' +
+    posts.map(p => `<option ${p===cur?'selected':''}>${p}</option>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  VIEW 3 — MARKAZ SUMMARY TABLE
+// ═══════════════════════════════════════════════════════════════
+function renderSummary(rows) {
+  const schools = groupBySchool(rows);
+  const names   = Object.keys(schools);
+  const tbody   = document.getElementById('summaryBody');
+  const tfoot   = document.getElementById('summaryFoot');
+
+  let grandSan=0, grandWrk=0, grandVac=0, grandAbol=0;
+
+  tbody.innerHTML = names.map((name, i) => {
+    const tot    = schoolTotal(schools[name]);
+    const vacPct = tot.san > 0 ? ((tot.vac/tot.san)*100).toFixed(1)+'%' : '0%';
+    grandSan  += tot.san;
+    grandWrk  += tot.wrk;
+    grandVac  += tot.vac;
+    grandAbol += tot.abol;
+    const badge = tot.vac > 0
+      ? `<span class="b b-e">${vacPct}</span>`
+      : `<span class="b b-ok">0%</span>`;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${name}</strong></td>
+      <td style="color:var(--accent);font-weight:600">${tot.san}</td>
+      <td style="color:var(--ok);font-weight:600">${tot.wrk}</td>
+      <td style="color:${tot.vac>0?'var(--err)':'var(--ok)'};font-weight:700">${tot.vac}</td>
+      <td style="color:var(--warn);font-weight:600">${tot.abol}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+
+  const gPct = grandSan > 0 ? ((grandVac/grandSan)*100).toFixed(1)+'%' : '0%';
+  tfoot.innerHTML = `<tr style="background:var(--bg2);font-weight:700;border-top:2px solid var(--border2)">
+    <td colspan="2" style="font-weight:700;color:var(--gold)">🏫 MARKAZ TOTAL</td>
+    <td style="color:var(--accent);font-weight:700">${grandSan}</td>
+    <td style="color:var(--ok);font-weight:700">${grandWrk}</td>
+    <td style="color:${grandVac>0?'var(--err)':'var(--ok)'};font-weight:700">${grandVac}</td>
+    <td style="color:var(--warn);font-weight:700">${grandAbol}</td>
+    <td><span class="b ${grandVac>0?'b-e':'b-ok'}">${gPct}</span></td>
+  </tr>`;
+
+  // Post-wise breakdown
+  const postMap = {};
+  rows.forEach(r => {
+    if (!postMap[r.post]) postMap[r.post] = {san:0,wrk:0,vac:0,abol:0};
+    postMap[r.post].san  += r.san||0;
+    postMap[r.post].wrk  += r.wrk||0;
+    postMap[r.post].vac  += r.vac||0;
+    postMap[r.post].abol += r.abol||0;
+  });
+
+  const pb = document.getElementById('postBreakdown');
+  pb.innerHTML = Object.entries(postMap).sort((a,b)=>b[1].vac-a[1].vac).map(([post, t]) => `
+    <div class="post-item">
+      <span class="post-item-name"><strong>${post}</strong></span>
+      <div class="post-item-vals">
+        <span class="pis" title="Sanctioned">${t.san}S</span>
+        <span class="piw" title="Working">${t.wrk}W</span>
+        <span class="piv" title="Vacant">${t.vac}V</span>
+        ${t.abol>0?`<span style="color:var(--warn)" title="Abolished">${t.abol}A</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER ALL VIEWS
+// ═══════════════════════════════════════════════════════════════
+function renderAll(rows) {
+  renderCards(rows);
+  renderTable(rows);
+  renderSummary(rows);
+  updateSummaryStats();
+}
+
+// ── SEARCH SCHOOLS (card view) ────────────────────────────────
+function searchSchools(q) {
+  document.querySelectorAll('.school-card').forEach(card => {
+    card.style.display = card.dataset.school.includes(q.toLowerCase()) ? '' : 'none';
+  });
+  // also filter table
+  document.querySelectorAll('#vt tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ── VIEW SWITCH ───────────────────────────────────────────────
+function switchView(id, btn) {
+  document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.vtab').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── EDIT / DELETE ─────────────────────────────────────────────
+function editVac(i) {
+  const r = vacRows[i];
+  document.getElementById('moVacTitle').textContent = 'Edit Vacancy Record';
+  document.getElementById('vEditIdx').value = i;
+  document.getElementById('vSchool').value  = r.school;
+  document.getElementById('vPost').value    = r.post;
+  document.getElementById('vSan').value     = r.san;
+  document.getElementById('vWrk').value     = r.wrk;
+  document.getElementById('vVac').value     = r.vac;
+  document.getElementById('vAbol').value    = r.abol;
+  document.getElementById('moVac').classList.add('open');
+}
+
+function deleteVac(i) {
+  if (!confirm(`Delete row: ${vacRows[i].school} — ${vacRows[i].post}?`)) return;
+  vacRows.splice(i, 1);
+  saveStorage();
+  renderAll(vacRows);
+  toast('Row deleted.', 'info');
+}
+
+function saveVacRow() {
+  const school = document.getElementById('vSchool').value.trim();
+  const post   = document.getElementById('vPost').value.trim();
+  if (!school || !post) { toast('School and Post are required.', 'warn'); return; }
+  const rec = {
+    school,
+    post,
+    san:  parseInt(document.getElementById('vSan').value)||0,
+    wrk:  parseInt(document.getElementById('vWrk').value)||0,
+    vac:  parseInt(document.getElementById('vVac').value)||0,
+    abol: parseInt(document.getElementById('vAbol').value)||0,
+  };
+  const idx = parseInt(document.getElementById('vEditIdx').value);
+  if (idx >= 0) vacRows[idx] = rec;
+  else vacRows.push(rec);
+  saveStorage();
+  renderAll(vacRows);
+  closeMo('moVac');
+  toast(`${school} — ${post} saved! ✓`, 'ok');
+  ['vSchool','vPost','vSan','vWrk','vVac','vAbol'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('vEditIdx').value = '-1';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  EXCEL UPLOAD
+// ═══════════════════════════════════════════════════════════════
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  handleFile(e.dataTransfer.files[0]);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!file.name.match(/\.(xlsx|xls)$/i)) { toast('Please upload .xlsx or .xls only.','err'); return; }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb   = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const ws   = wb.Sheets[wb.SheetNames[0]];
+      const raw  = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+      if (raw.length < 2) { toast('File has no data rows.','err'); return; }
+
+      // normalize header
+      const hdr = raw[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g,''));
+
+      const idx = {
+        school:   hdr.findIndex(h => h.includes('school') || h.includes('name') || h.includes('office')),
+        post:     hdr.findIndex(h => h.includes('post')),
+        san:      hdr.findIndex(h => h.includes('sanction')),
+        wrk:      hdr.findIndex(h => h.includes('working') || h.includes('work')),
+        vac:      hdr.findIndex(h => h.includes('vacant') || h.includes('vacancy')),
+        abol:     hdr.findIndex(h => h.includes('abolish') || h.includes('abol')),
+      };
+
+      // parse rows — school name carries forward across blank cells
+      let currentSchool = '';
+      const parsed = [];
+
+      for (let i = 1; i < raw.length; i++) {
+        const row = raw[i];
+        const schoolCell = idx.school >= 0 ? String(row[idx.school]||'').trim() : '';
+        const postCell   = idx.post   >= 0 ? String(row[idx.post]  ||'').trim() : '';
+
+        // update current school if this row has a school name
+        if (schoolCell && schoolCell !== '') currentSchool = schoolCell;
+
+        // skip subtotal rows (no post name) and header
+        if (!postCell || postCell === '' ) continue;
+
+        const san  = idx.san  >= 0 ? (parseFloat(row[idx.san]) ||0) : 0;
+        const wrk  = idx.wrk  >= 0 ? (parseFloat(row[idx.wrk]) ||0) : 0;
+        const vac  = idx.vac  >= 0 ? (parseFloat(row[idx.vac]) ||0) : 0;
+        const abol = idx.abol >= 0 ? (parseFloat(row[idx.abol])||0) : 0;
+
+        if (!currentSchool) continue;
+
+        parsed.push({ school: currentSchool, post: postCell, san, wrk, vac, abol });
+      }
+
+      if (!parsed.length) { toast('No valid rows found. Check column names.','err'); return; }
+
+      vacRows = parsed;
+      saveStorage();
+      renderAll(vacRows);
+      document.getElementById('uploadSection').classList.remove('visible');
+      updateSavedBar();
+      toast(`${parsed.length} post records across ${[...new Set(parsed.map(r=>r.school))].length} schools loaded!`, 'ok');
+    } catch(err) {
+      toast('Error reading file.','err'); console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  EXPORT & TEMPLATE
+// ═══════════════════════════════════════════════════════════════
+function exportToExcel() {
+  if (!vacRows.length) { toast('No data to export.','warn'); return; }
+  const rows = vacRows.map((r,i)=>({'#':i+1,'School':r.school,'Post':r.post,'Sanctioned':r.san,'Working':r.wrk,'Vacant':r.vac,'Abolished':r.abol}));
+
+  // add markaz totals
+  rows.push({});
+  rows.push({'School':'--- MARKAZ TOTAL ---'});
+  rows.push({'School':'Sanctioned','Post': vacRows.reduce((a,r)=>a+(r.san||0),0)});
+  rows.push({'School':'Working',   'Post': vacRows.reduce((a,r)=>a+(r.wrk||0),0)});
+  rows.push({'School':'Vacant',    'Post': vacRows.reduce((a,r)=>a+(r.vac||0),0)});
+  rows.push({'School':'Abolished', 'Post': vacRows.reduce((a,r)=>a+(r.abol||0),0)});
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:4},{wch:30},{wch:26},{wch:12},{wch:10},{wch:8},{wch:10}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Vacancy');
+  XLSX.writeFile(wb, `VacancyPosition_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Exported!','ok');
+}
+
+function downloadTemplate() {
+  const tmpl=[
+    {'NAME OF SCHOOL/OFFICE':'GPS DHOK RAJA HASSO KHAN','POST':'ESE ARTS','SANCTIONED POST':1,'WORKING POST':1,'VACANT POST':0,'Abolished Posts':0},
+    {'NAME OF SCHOOL/OFFICE':'','POST':'ESE SCI','SANCTIONED POST':2,'WORKING POST':1,'VACANT POST':1,'Abolished Posts':0},
+    {'NAME OF SCHOOL/OFFICE':'','POST':'PST','SANCTIONED POST':2,'WORKING POST':2,'VACANT POST':0,'Abolished Posts':0},
+    {'NAME OF SCHOOL/OFFICE':'GPS DHOK KHASALA','POST':'ESE ARTS','SANCTIONED POST':3,'WORKING POST':3,'VACANT POST':0,'Abolished Posts':0},
+    {'NAME OF SCHOOL/OFFICE':'','POST':'ESE SCI','SANCTIONED POST':2,'WORKING POST':1,'VACANT POST':1,'Abolished Posts':0},
+    {'NAME OF SCHOOL/OFFICE':'(Add more schools/posts below...)','POST':'','SANCTIONED POST':'','WORKING POST':'','VACANT POST':'','Abolished Posts':''},
+  ];
+  const ws = XLSX.utils.json_to_sheet(tmpl);
+  ws['!cols']=[{wch:32},{wch:24},{wch:16},{wch:14},{wch:13},{wch:14}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'VacancyData');
+  XLSX.writeFile(wb,'VacancyPosition_Template.xlsx');
+  toast('Template downloaded!','ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  if (loadStorage()) {
+    updateSavedBar();
+    renderAll(vacRows);
+  } else {
+    document.getElementById('uploadSection').classList.add('visible');
+  }
+});
+</script>
+</body></html>

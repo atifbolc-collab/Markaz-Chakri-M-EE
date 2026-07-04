@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>About — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+.info-item{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:18px;display:flex;gap:12px;align-items:flex-start}
+.info-ico{width:38px;height:38px;border-radius:10px;background:var(--accentGlow);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.info-lbl{font-size:10.5px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.info-val{font-size:13px;font-weight:600;color:var(--tx)}
+.info-sub{font-size:10px;color:var(--tx3);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Chakri</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">About</div><div class="tb-crumb">Markaz Chakri › <span>About Us</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>About Markaz Chakri M-EE</h2><p>Background, jurisdiction and administration of the AEO office</p><div class="gold-bar"></div></div>
+
+  <!-- Hero -->
+  <div class="about-hero" style="margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+      <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🏫</div>
+      <div><h3 style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:4px">Markaz Chakri — M-EE Cluster</h3><span class="b b-g">Punjab Education Department</span></div>
+    </div>
+    <p style="font-size:13.5px;color:var(--tx2);line-height:1.8">The Assistant Education Officer (AEO) office at Markaz Chakri is responsible for overseeing the administration, academic performance, attendance management, and infrastructural development of government schools within the Chakri Markaz jurisdiction under Rawalpindi District — Punjab Education Department. The AEO ensures implementation of provincial education policies and coordinates between schools and the District Education Authority (DEA) Rawalpindi.</p>
+  </div>
+
+  <!-- Key Info — pulled live from the same localStorage records saved on
+       the Staff, Vacancy, Development, Outsourced and Private-Reg. pages.
+       Nothing here is hardcoded; a card shows "—" if the related source
+       page has no data uploaded yet. -->
+  <div class="info-grid">
+    <div class="info-item"><div class="info-ico">📍</div><div><div class="info-lbl">Location</div><div class="info-val">Chakri, Rawalpindi</div></div></div>
+    <div class="info-item"><div class="info-ico">🗂️</div><div><div class="info-lbl">Cluster Code</div><div class="info-val">M-EE / Chakri</div></div></div>
+    <div class="info-item"><div class="info-ico">🏫</div><div><div class="info-lbl">Total Schools</div><div class="info-val" id="infoSchools">—</div><div class="info-sub" id="infoSchoolsSub"></div></div></div>
+    <div class="info-item"><div class="info-ico">👥</div><div><div class="info-lbl">Total Staff</div><div class="info-val" id="infoStaff">—</div><div class="info-sub" id="infoStaffSub"></div></div></div>
+    <div class="info-item"><div class="info-ico">🪑</div><div><div class="info-lbl">Vacant Posts</div><div class="info-val" id="infoVacant">—</div></div></div>
+    <div class="info-item"><div class="info-ico">🤝</div><div><div class="info-lbl">Outsourced Schools</div><div class="info-val" id="infoOutsourced">—</div></div></div>
+    <div class="info-item"><div class="info-ico">🏛️</div><div><div class="info-lbl">Parent Authority</div><div class="info-val">DEA Rawalpindi</div></div></div>
+    <div class="info-item"><div class="info-ico">🗺️</div><div><div class="info-lbl">Tehsil</div><div class="info-val">Rawalpindi</div></div></div>
+    <div class="info-item"><div class="info-ico">📅</div><div><div class="info-lbl">Academic Year</div><div class="info-val" id="infoAcademicYear">—</div></div></div>
+  </div>
+
+  <!-- Jurisdiction -->
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-hd"><h3>📍 School Network Composition</h3></div>
+      <div class="card-bd">
+        <div id="compositionBody" style="display:flex;flex-direction:column;gap:12px">
+          <div style="text-align:center;color:var(--tx3);font-size:12.5px">Loading…</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>📋 AEO Office Functions</h3></div>
+      <div class="card-bd">
+        <div class="timeline">
+          <div class="tl-item ok"><div class="tl-dot"></div><div class="tl-title">Staff Attendance Monitoring</div><div class="tl-body">Daily verification of teacher presence at cluster schools</div></div>
+          <div class="tl-item ok"><div class="tl-dot"></div><div class="tl-title">School Inspections</div><div class="tl-body">Scheduled and surprise visits to assess school quality</div></div>
+          <div class="tl-item ok"><div class="tl-dot"></div><div class="tl-title">Vacancy Management</div><div class="tl-body">Tracking and reporting vacant posts to DEO</div></div>
+          <div class="tl-item ok"><div class="tl-dot"></div><div class="tl-title">Development Oversight</div><div class="tl-body">Supervising construction and development schemes</div></div>
+          <div class="tl-item ok"><div class="tl-dot"></div><div class="tl-title">Private Schools Regulation</div><div class="tl-body">Processing NOC and registration applications</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div></div></div>
+<script src="js/app.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  ABOUT PAGE — LIVE DATA
+//  Reads from the SAME localStorage keys each source page saves
+//  to (populated there via Excel upload / seeded sample data).
+//  Nothing on this page is hardcoded — if a source page has no
+//  data yet, the related field shows "—" instead of a fake number.
+//
+//  Sources used:
+//   mee_staff              (staff.html)       → {n,c,d,sc,s,g,j,st}
+//   mee_vacancy            (vacancy.html)     → {school,post,san,wrk,vac,abol}
+//   mc_dev_schemes          (development.html) → {s,w,al,sp,c,sd,td,prog,st}
+//   mc_outsourced_schools   (outsourced.html)  → {s,l,ngo,st}
+//   mee_private             (private.html)     → {s,a,cat,loc,ad,noc,fee,ct,st,r}
+//
+//  Total Schools uses the same canonical logic as the Summary
+//  Dashboard: the Vacancy register (one row per school), falling
+//  back to the Staff register only if Vacancy has no data yet.
+// ═══════════════════════════════════════════════════════════════
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+
+function countDistinctSchools(names) {
+  const map = new Map();
+  names.forEach(raw => {
+    if (!raw || raw === '—') return;
+    const clean = String(raw).trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!map.has(key)) map.set(key, clean);
+  });
+  return map.size;
+}
+
+function academicYear() {
+  // Punjab academic session runs roughly April → March.
+  const now = new Date();
+  const y = now.getFullYear();
+  return (now.getMonth() >= 3) ? `${y}–${y + 1}` : `${y - 1}–${y}`;
+}
+
+function loadAbout() {
+  const staff    = readJSON('mee_staff', []);
+  const vacRows  = readJSON('mee_vacancy', []);
+  const devData  = readJSON('mc_dev_schemes', []);
+  const outData  = readJSON('mc_outsourced_schools', []);
+  const privData = readJSON('mee_private', []);
+
+  const usingVacancy = vacRows.length > 0;
+  const totalSchools = usingVacancy
+    ? countDistinctSchools(vacRows.map(v => v.school))
+    : countDistinctSchools(staff.map(s => s.s));
+
+  const totalStaff  = staff.length;
+  const vacantPosts = vacRows.reduce((sum, v) => sum + (Number(v.vac) || 0), 0);
+  const outsourced  = outData.length;
+  const privateReg  = privData.filter(p => p.st === 'Registered').length;
+
+  document.getElementById('infoSchools').textContent = totalSchools || '—';
+  document.getElementById('infoSchoolsSub').textContent = totalSchools
+    ? (usingVacancy ? 'from Vacancy register' : 'from Staff register')
+    : '';
+
+  document.getElementById('infoStaff').textContent = totalStaff || '—';
+  document.getElementById('infoStaffSub').textContent = totalStaff ? 'from Staff Statement' : '';
+
+  document.getElementById('infoVacant').textContent     = vacRows.length ? vacantPosts : '—';
+  document.getElementById('infoOutsourced').textContent = outsourced || '—';
+  document.getElementById('infoAcademicYear').textContent = academicYear();
+
+  renderComposition(totalSchools, outsourced, privateReg, devData.length);
+}
+
+function renderComposition(totalSchools, outsourced, privateReg, devCt) {
+  const el = document.getElementById('compositionBody');
+  const grand = totalSchools + outsourced + privateReg;
+
+  if (!grand) {
+    el.innerHTML = `<div style="text-align:center;color:var(--tx3);font-size:12.5px">
+      No school data yet — upload Excel on the Staff, Vacancy, Outsourced or Private Reg. pages.</div>`;
+    return;
+  }
+
+  const rows = [
+    { label: 'Government Schools', val: totalSchools, color: 'var(--accent)' },
+    { label: 'Outsourced Schools',  val: outsourced,   color: 'var(--gold)' },
+    { label: 'Registered Private Schools', val: privateReg, color: 'var(--ok)' },
+  ].filter(r => r.val > 0);
+
+  let html = rows.map(r => {
+    const pct = grand ? Math.round((r.val / grand) * 100) : 0;
+    return `<div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px">
+        <span>${r.label}</span><strong>${r.val} Schools</strong>
+      </div>
+      <div class="prog"><div class="prog-b" style="width:${pct}%;background:${r.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  if (devCt) {
+    html += `<div style="font-size:11px;color:var(--tx3);margin-top:2px">
+      🏗️ ${devCt} active development scheme${devCt === 1 ? '' : 's'} across the network</div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', loadAbout);
+</script>
+</body></html>

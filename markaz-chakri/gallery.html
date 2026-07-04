@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Gallery — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.gfilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.gfilter button{padding:7px 16px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--tx2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all var(--t)}
+.gfilter button.active, .gfilter button:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.lightbox.open{opacity:1;pointer-events:all}
+.lb-box{max-width:700px;width:90%;text-align:center}
+.lb-img{font-size:120px;line-height:1;margin-bottom:16px}
+.lb-img img{max-width:100%;max-height:60vh;border-radius:12px;object-fit:contain}
+.lb-cap{font-size:14px;color:var(--tx2)}
+.lb-cap strong{display:block;font-size:16px;color:var(--tx);margin-bottom:4px}
+.lb-close{position:fixed;top:20px;right:24px;background:none;border:none;color:var(--tx2);font-size:28px;cursor:pointer;transition:color var(--t)}
+.lb-close:hover{color:var(--err)}
+.lb-del{margin-top:14px}
+
+/* real image thumbnail + category badge + delete button */
+.gi{position:relative}
+.gi-thumb{position:relative;overflow:hidden}
+.gi-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.gi-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);border-radius:20px;padding:4px 9px;font-size:14px;line-height:1;z-index:2}
+.gi-del{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:background var(--t)}
+.gi-del:hover{background:var(--err)}
+
+/* upload modal preview */
+.gal-preview{margin-top:10px;border:1px dashed var(--border2);border-radius:10px;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:12.5px;overflow:hidden}
+.gal-preview img{width:100%;max-height:220px;object-fit:contain}
+.cat-icon-tag{display:inline-flex;align-items:center;justify-content:center;font-size:16px;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2025 AEO Chakri</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Gallery</div><div class="tb-crumb">Markaz Chakri › <span>Photo Gallery</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Photo Gallery</h2><p>School activities, events, inspections and development works — Markaz Chakri M-EE</p><div class="gold-bar"></div></div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+    <div class="gfilter" id="filters">
+      <button class="active" onclick="filterGallery('All',this)">All</button>
+      <button onclick="filterGallery('Events',this)">Events</button>
+      <button onclick="filterGallery('Inspection',this)">Inspections</button>
+      <button onclick="filterGallery('Development',this)">Development</button>
+      <button onclick="filterGallery('Sports',this)">Sports</button>
+      <button onclick="filterGallery('Classrooms',this)">Classrooms</button>
+    </div>
+    <button class="btn btn-p btn-sm" onclick="resetGalModal();openMo('moGal')">+ Upload Photo</button>
+  </div>
+
+  <div class="gallery" id="galleryGrid"></div>
+
+</div></div></div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lb" onclick="if(event.target===this)closeLb()">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <div class="lb-box">
+    <div class="lb-img" id="lbImg"></div>
+    <div class="lb-cap"><strong id="lbTitle"></strong><span id="lbDesc"></span></div>
+    <button class="btn btn-o btn-sm lb-del" id="lbDelBtn" onclick="deletePhoto(currentLbId)">🗑️ Delete Photo</button>
+  </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="mo" id="moGal">
+  <div class="mo-box">
+    <div class="mo-hd"><h3>Upload Photo</h3><button class="mo-x" onclick="closeGalModal()">✕</button></div>
+    <div class="fg"><label class="fl">Title</label><input class="fc" id="galTitle" placeholder="Photo title"/></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Category <span class="cat-icon-tag" id="galCatIcon">🎓</span></label>
+        <select class="fc" id="galCat" onchange="updateCatIcon()">
+          <option value="Events">Events</option>
+          <option value="Inspection">Inspection</option>
+          <option value="Development">Development</option>
+          <option value="Sports">Sports</option>
+          <option value="Classrooms">Classrooms</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Date</label><input class="fc" id="galDate" type="date"/></div>
+    </div>
+    <div class="fg"><label class="fl">Description</label><input class="fc" id="galDesc" placeholder="Short description"/></div>
+    <div class="fg"><label class="fl">Photo File</label><input class="fc" id="galFile" type="file" accept="image/*" onchange="handleGalFile(event)"/></div>
+    <div class="gal-preview" id="galPreview">No photo selected</div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:12px" onclick="submitGalPhoto()">Upload</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  GALLERY — real image upload + persistence + delete
+//  Uploaded photos are stored as compressed base64 images in
+//  localStorage under GALLERY_KEY, so they survive page reloads.
+//  The demo photos below are only a first-run seed (no real image
+//  file exists for them, so they still show their emoji icon).
+// ═══════════════════════════════════════════════════════════════
+
+const GALLERY_KEY = 'mc_gallery';
+
+// category → icon shown as a badge on every thumbnail, and as a
+// live preview next to the Category dropdown in the upload modal
+const CAT_ICONS = {
+  Events: '🎓',
+  Inspection: '🔍',
+  Development: '🏗️',
+  Sports: '⚽',
+  Classrooms: '📚'
+};
+
+const DEMO_SEED = [
+  {e:'🎓',t:'Annual Prize Distribution 2024',d:'GPS Chakbeli — Students receiving medals from AEO',cat:'Events',dt:'15 Dec 2024',img:null},
+  {e:'🔍',t:'School Inspection — GGPS Rawat',d:'Monthly inspection visit by AEO office',cat:'Inspection',dt:'28 Nov 2024',img:null},
+  {e:'🏗️',t:'Classroom Construction — GPS Kallar',d:'Progress of additional classrooms scheme',cat:'Development',dt:'20 Nov 2024',img:null},
+  {e:'⚽',t:'Sports Gala 2024 — Chakri Cluster',d:'Inter-school sports competition organized by AEO',cat:'Sports',dt:'10 Nov 2024',img:null},
+  {e:'📚',t:'Model Classroom — GGPS Chakri',d:'Well-furnished classroom after renovation project',cat:'Classrooms',dt:'05 Nov 2024',img:null},
+  {e:'🎨',t:'Science Exhibition — GPS Sihala',d:'Students displaying science projects during annual function',cat:'Events',dt:'25 Oct 2024',img:null},
+  {e:'🔍',t:'Inspection Report — GPS Bhara Kahu',d:'Facility and attendance inspection visit',cat:'Inspection',dt:'18 Oct 2024',img:null},
+  {e:'🚰',t:'Water Filtration Plant — GPS Chakbeli',d:'Inauguration of new drinking water scheme',cat:'Development',dt:'12 Oct 2024',img:null},
+  {e:'🏏',t:'Cricket Tournament — Chakri Schools',d:'Annual cricket gala between cluster schools',cat:'Sports',dt:'05 Oct 2024',img:null},
+  {e:'🖥️',t:'Computer Lab — GGPS Noon',d:'New computer lab equipped with 15 computers',cat:'Classrooms',dt:'30 Sep 2024',img:null},
+  {e:'🎉',t:'Independence Day Ceremony',d:'Flag hoisting ceremony at GPS Sohawa',cat:'Events',dt:'14 Aug 2024',img:null},
+  {e:'🔍',t:'Surprise Visit — GGPS Tarlai',d:'Unannounced inspection: attendance 92%',cat:'Inspection',dt:'10 Aug 2024',img:null},
+  {e:'🏃',t:'Annual Sports Day — GPS Kallar',d:'Athletics and team sports competitions',cat:'Sports',dt:'01 Aug 2024',img:null},
+  {e:'🏫',t:'School Renovation — GGPS Rawat',d:'Main hall renovated and re-painted',cat:'Development',dt:'15 Jul 2024',img:null},
+  {e:'📖',t:'Reading Corner Setup — GPS Sihala',d:'Library corner with 500 books donated by PEF',cat:'Classrooms',dt:'01 Jul 2024',img:null},
+  {e:'🌱',t:'Tree Plantation Drive',d:'Students planting trees on World Environment Day',cat:'Events',dt:'05 Jun 2024',img:null}
+];
+
+function persistGallery(arr) {
+  try {
+    localStorage.setItem(GALLERY_KEY, JSON.stringify(arr));
+  } catch (e) {
+    toast('Storage is full — delete a few photos before uploading more.', 'error');
+  }
+}
+
+function loadGallery() {
+  try {
+    const raw = localStorage.getItem(GALLERY_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  // first run — seed with demo entries (id assigned) and persist
+  const seeded = DEMO_SEED.map((p, i) => ({ ...p, id: 'seed_' + i }));
+  persistGallery(seeded);
+  return seeded;
+}
+
+function saveGallery(arr) {
+  gallery = arr;
+  persistGallery(arr);
+}
+
+let gallery = loadGallery();
+let activeCat = 'All';
+let current = gallery;
+let currentLbId = null;
+let pendingImg = null; // compressed base64 data for the file picked in the modal
+
+function applyFilter() {
+  current = activeCat === 'All' ? gallery : gallery.filter(p => p.cat === activeCat);
+  renderGallery(current);
+}
+
+function renderGallery(items) {
+  const grid = document.getElementById('galleryGrid');
+  if (!items.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--tx3);padding:40px 0">No photos in this category yet.</div>`;
+    return;
+  }
+  grid.innerHTML = '';
+  items.forEach((p) => {
+    const thumb = p.img
+      ? `<img src="${p.img}" alt="${p.t}"/>`
+      : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:60px">${p.e || '🖼️'}</div>`;
+    grid.innerHTML += `
+    <div class="gi" onclick="openLb('${p.id}')">
+      <div class="gi-thumb">
+        ${thumb}
+        <span class="gi-badge" title="${p.cat}">${CAT_ICONS[p.cat] || '🖼️'}</span>
+        <button class="gi-del" title="Delete photo" onclick="event.stopPropagation();deletePhoto('${p.id}')">✕</button>
+      </div>
+      <div class="gi-cap">
+        <strong>${p.t}</strong>
+        <span>${p.cat} · ${p.dt}</span>
+      </div>
+    </div>`;
+  });
+}
+
+function filterGallery(cat, btn) {
+  document.querySelectorAll('.gfilter button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeCat = cat;
+  applyFilter();
+}
+
+function openLb(id) {
+  const p = gallery.find(g => g.id === id);
+  if (!p) return;
+  currentLbId = id;
+  document.getElementById('lbImg').innerHTML = p.img
+    ? `<img src="${p.img}" alt="${p.t}"/>`
+    : (p.e || '🖼️');
+  document.getElementById('lbTitle').textContent = p.t;
+  document.getElementById('lbDesc').textContent = `${CAT_ICONS[p.cat] || ''} ${p.cat} · ${p.d} · ${p.dt}`;
+  document.getElementById('lb').classList.add('open');
+}
+function closeLb() { document.getElementById('lb').classList.remove('open'); currentLbId = null; }
+
+function deletePhoto(id) {
+  if (!id) return;
+  if (!confirm('Delete this photo? This cannot be undone.')) return;
+  gallery = gallery.filter(p => p.id !== id);
+  saveGallery(gallery);
+  if (currentLbId === id) closeLb();
+  applyFilter();
+  toast('Photo deleted', 'ok');
+}
+
+// ── upload modal: live category icon + real file preview ──
+function updateCatIcon() {
+  const cat = document.getElementById('galCat').value;
+  document.getElementById('galCatIcon').textContent = CAT_ICONS[cat] || '🖼️';
+}
+
+function handleGalFile(evt) {
+  const file = evt.target.files[0];
+  const previewEl = document.getElementById('galPreview');
+  if (!file) { pendingImg = null; previewEl.innerHTML = 'No photo selected'; return; }
+  if (!file.type.startsWith('image/')) {
+    toast('Please choose an image file.', 'error');
+    evt.target.value = '';
+    pendingImg = null;
+    previewEl.innerHTML = 'No photo selected';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // downscale to keep localStorage usage small
+      const MAX = 1000;
+      let { width, height } = img;
+      if (width > MAX || height > MAX) {
+        const ratio = Math.min(MAX / width, MAX / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      pendingImg = canvas.toDataURL('image/jpeg', 0.82);
+      previewEl.innerHTML = `<img src="${pendingImg}" alt="preview"/>`;
+    };
+    img.onerror = () => {
+      // fall back to the raw file data if it can't be decoded for resizing
+      pendingImg = reader.result;
+      previewEl.innerHTML = `<img src="${pendingImg}" alt="preview"/>`;
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetGalModal() {
+  document.getElementById('galTitle').value = '';
+  document.getElementById('galCat').value = 'Events';
+  document.getElementById('galDate').value = '';
+  document.getElementById('galDesc').value = '';
+  document.getElementById('galFile').value = '';
+  document.getElementById('galPreview').innerHTML = 'No photo selected';
+  updateCatIcon();
+  pendingImg = null;
+}
+
+function closeGalModal() {
+  closeMo('moGal');
+  resetGalModal();
+}
+
+function submitGalPhoto() {
+  const title = document.getElementById('galTitle').value.trim();
+  const cat   = document.getElementById('galCat').value;
+  const dateV = document.getElementById('galDate').value;
+  const desc  = document.getElementById('galDesc').value.trim();
+
+  if (!title) { toast('Please enter a photo title.', 'error'); return; }
+  if (!pendingImg) { toast('Please choose a photo file to upload.', 'error'); return; }
+
+  const dt = dateV
+    ? new Date(dateV).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    : new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  const newPhoto = {
+    id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    e: CAT_ICONS[cat] || '🖼️',
+    t: title,
+    d: desc || '—',
+    cat,
+    dt,
+    img: pendingImg
+  };
+
+  gallery = [newPhoto, ...gallery];
+  saveGallery(gallery);
+  applyFilter();
+  closeGalModal();
+  toast('Photo uploaded!', 'ok');
+}
+
+updateCatIcon();
+applyFilter();
+</script>
+</body></html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Summary — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Chakri M-EE</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Summary Dashboard</div><div class="tb-crumb">Markaz Chakri › <span>Overview</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Dashboard Overview</h2><p>Markaz Chakri M-EE — Assistant Education Officer</p><div class="gold-bar"></div></div>
+
+  <div class="stats">
+    <div class="sc"><div class="sc-icon">🏫</div><div><div class="sc-val" id="statSchools">—</div><div class="sc-lbl">Total Schools</div></div></div>
+    <div class="sc g"><div class="sc-icon">👥</div><div><div class="sc-val" id="statStaff">—</div><div class="sc-lbl">Teaching Staff</div></div></div>
+    <div class="sc w"><div class="sc-icon">🪑</div><div><div class="sc-val" id="statVacant">—</div><div class="sc-lbl">Vacant Posts</div></div></div>
+    <div class="sc e"><div class="sc-icon">🤝</div><div><div class="sc-val" id="statOutsourced">—</div><div class="sc-lbl">Outsourced Schools</div></div></div>
+    <div class="sc"><div class="sc-icon">🏗️</div><div><div class="sc-val" id="statDev">—</div><div class="sc-lbl">Dev. Schemes</div></div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-hd"><h3>📌 Quick Access</h3></div>
+      <div class="card-bd" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <a href="attendance.html" class="btn btn-o" style="justify-content:center">📋 Attendance</a>
+        <a href="staff.html"      class="btn btn-o" style="justify-content:center">👥 Staff</a>
+        <a href="vacancy.html"    class="btn btn-o" style="justify-content:center">🪑 Vacancies</a>
+        <a href="development.html"class="btn btn-o" style="justify-content:center">🏗️ Dev. Schemes</a>
+        <a href="outsourced.html" class="btn btn-o" style="justify-content:center">🤝 Outsourced</a>
+        <a href="private.html"    class="btn btn-o" style="justify-content:center">📝 Private Reg.</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>📋 Today's Attendance</h3><span class="b b-a" id="todayDate"></span></div>
+      <div class="card-bd" style="display:flex;flex-direction:column;gap:14px">
+        <div id="attNote" style="display:none;font-size:12px;color:var(--tx2)"></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Present</span><strong style="color:var(--ok)" id="attPresentTxt">0 / 0</strong></div><div class="prog"><div class="prog-b" id="attPresentBar" style="width:0%;background:var(--ok)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>On Leave</span><strong style="color:var(--warn)" id="attLeaveTxt">0 / 0</strong></div><div class="prog"><div class="prog-b" id="attLeaveBar" style="width:0%;background:var(--warn)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>Absent</span><strong style="color:var(--err)" id="attAbsentTxt">0 / 0</strong></div><div class="prog"><div class="prog-b" id="attAbsentBar" style="width:0%;background:var(--err)"></div></div></div>
+        <a href="attendance.html" class="btn btn-p btn-sm" style="width:fit-content">View Full Register →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><h3>🏫 Schools Summary</h3><button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Category</th><th>No. of Schools</th>
+          <th>Teachers</th><th>Status</th></tr></thead>
+        <tbody id="schoolsSummaryBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--tx3)">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div></div></div>
+<script src="js/app.js"></script>
+<script>
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-PK',{day:'numeric',month:'short',year:'numeric'});
+
+// ═══════════════════════════════════════════════════════════════
+//  SUMMARY DASHBOARD — LIVE DATA
+//  Pulls from the SAME localStorage keys that each source page
+//  saves to (populated there via Excel upload). Nothing on this
+//  page is hardcoded — if a source page has no data yet, the
+//  related card/row shows "—" instead of a fake number.
+//
+//  Sources used:
+//   mee_staff            (staff.html)       → {n,c,d,sc,s,g,j,st}
+//   mee_vacancy          (vacancy.html)     → {school,post,san,wrk,vac,abol}
+//   mc_dev_schemes        (development.html) → {s,w,al,sp,c,sd,td,prog,st}
+//   mc_outsourced_schools (outsourced.html)  → {s,l,ngo,st}
+//   mee_att_{YYYY-MM-DD}  (attendance.html)  → {n,d,s,t,st,r}
+//   mee_staff_master      (attendance.html)  → base roll used to seed a
+//                                              fresh day's attendance sheet
+//
+//  Total Schools: uses ONE canonical source — the Vacancy register
+//  (mee_vacancy), since that's the dedicated school-wise list — and
+//  normalizes names (trim + case-insensitive) so the same school
+//  typed slightly differently isn't double-counted. Falls back to
+//  the Staff register only if Vacancy has no data yet. Outsourced
+//  and Private schools are never included in this figure.
+// ═══════════════════════════════════════════════════════════════
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+// ── normalized distinct-school counter ──
+function countDistinctSchools(names) {
+  const map = new Map(); // lowercase-trimmed key → display name
+  names.forEach(raw => {
+    if (!raw || raw === '—') return;
+    const clean = String(raw).trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (!map.has(key)) map.set(key, clean);
+  });
+  return map.size;
+}
+
+function loadSummary() {
+  const staff   = readJSON('mee_staff', []);
+  const vacRows = readJSON('mee_vacancy', []);
+  const devData = readJSON('mc_dev_schemes', []);
+  const outData = readJSON('mc_outsourced_schools', []);
+
+  // Prefer the Vacancy register (one row per school) as the
+  // canonical source; only fall back to Staff if Vacancy is empty.
+  const totalSchools = vacRows.length
+    ? countDistinctSchools(vacRows.map(v => v.school))
+    : countDistinctSchools(staff.map(s => s.s));
+
+  const totalStaff   = staff.length;
+  const vacantPosts  = vacRows.reduce((sum, v) => sum + (Number(v.vac) || 0), 0);
+  const outsourcedCt = outData.length;
+  const devCt        = devData.length;
+
+  document.getElementById('statSchools').textContent    = totalSchools || '—';
+  document.getElementById('statStaff').textContent      = totalStaff || '—';
+  document.getElementById('statVacant').textContent     = vacRows.length ? vacantPosts : '—';
+  document.getElementById('statOutsourced').textContent = outData.length ? outsourcedCt : '—';
+  document.getElementById('statDev').textContent        = devData.length ? devCt : '—';
+
+  // ── today's attendance ──
+  renderAttendance(staff);
+
+  // ── schools summary table ──
+  renderSchoolsSummary(totalSchools, totalStaff, outData.length);
+}
+
+function renderAttendance(staff) {
+  const key   = 'mee_att_' + todayKey();
+  const noteEl = document.getElementById('attNote');
+  let attData = readJSON(key, null);
+  let note = '';
+
+  if (!attData) {
+    // no attendance saved yet for today — fall back to whichever
+    // roll exists so the denominator is still real, not invented
+    const master = readJSON('mee_staff_master', null) || (staff.length ? staff : null);
+    if (master && master.length) {
+      attData = master.map(s => ({ st: 'Present' })).map(() => ({ st: null })); // unmarked
+      note = "Attendance hasn't been marked yet today — showing today's roll size only.";
+    } else {
+      attData = [];
+      note = 'No attendance or staff data uploaded yet. Upload via the Attendance or Staff page.';
+    }
+  }
+
+  const total   = attData.length;
+  const present = attData.filter(a => a.st === 'Present').length;
+  const leave   = attData.filter(a => a.st === 'Leave').length;
+  const absent  = attData.filter(a => a.st === 'Absent').length;
+
+  const pct = (n) => total ? Math.round((n / total) * 100) : 0;
+
+  document.getElementById('attPresentTxt').textContent = `${present} / ${total}`;
+  document.getElementById('attLeaveTxt').textContent   = `${leave} / ${total}`;
+  document.getElementById('attAbsentTxt').textContent  = `${absent} / ${total}`;
+  document.getElementById('attPresentBar').style.width = pct(present) + '%';
+  document.getElementById('attLeaveBar').style.width   = pct(leave) + '%';
+  document.getElementById('attAbsentBar').style.width  = pct(absent) + '%';
+
+  if (note) { noteEl.textContent = note; noteEl.style.display = ''; }
+  else { noteEl.style.display = 'none'; }
+}
+
+function renderSchoolsSummary(totalSchools, totalStaff, outsourcedCt) {
+  const body = document.getElementById('schoolsSummaryBody');
+
+  if (!totalSchools && !outsourcedCt) {
+    body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--tx3)">
+      No school data yet — upload Excel on the Staff, Vacancy or Outsourced pages.</td></tr>`;
+    return;
+  }
+
+  let rows = '';
+  let n = 1;
+  if (totalSchools) {
+    rows += `<tr><td>${n++}</td><td><strong>Government Schools</strong></td><td>${totalSchools}</td><td>${totalStaff}</td><td><span class="b b-ok">Active</span></td></tr>`;
+  }
+  if (outsourcedCt) {
+    rows += `<tr><td>${n++}</td><td><strong>Outsourced</strong></td><td>${outsourcedCt}</td><td> —</td><td><span class="b b-w">Outsourced</span></td></tr>`;
+  }
+  body.innerHTML = rows;
+}
+
+document.addEventListener('DOMContentLoaded', loadSummary);
+</script>
+</body></html>

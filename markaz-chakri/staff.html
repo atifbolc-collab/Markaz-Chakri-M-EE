@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Staff Statement — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:28px 20px;text-align:center;cursor:pointer;transition:all var(--t);background:var(--bg2);margin-bottom:20px;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accentGlow)}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:36px;margin-bottom:8px}
+.upload-zone h4{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:4px}
+.upload-zone p{font-size:12px;color:var(--tx2)}
+.upload-zone .hint{margin-top:8px;font-size:11px;color:var(--tx3)}
+
+.tmpl-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.tmpl-box-left{display:flex;align-items:center;gap:12px}
+.tmpl-icon{font-size:26px}
+.tmpl-box h4{font-size:13px;font-weight:600;color:var(--tx);margin-bottom:3px}
+.tmpl-box p{font-size:11.5px;color:var(--tx2)}
+
+.col-map{background:var(--accentGlow);border:1px solid rgba(47,128,237,.2);border-radius:var(--r);padding:11px 16px;font-size:12px;color:var(--tx2);margin-bottom:16px;display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center}
+.col-map strong{color:var(--accent)}
+
+.saved-bar{background:rgba(47,128,237,.08);border:1px solid rgba(47,128,237,.25);border-radius:var(--r);padding:11px 16px;font-size:13px;color:var(--accent);display:none;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.saved-bar.show{display:flex}
+.saved-bar-left{display:flex;align-items:center;gap:10px}
+.saved-bar-actions{display:flex;gap:8px}
+
+.upload-section{display:none}
+.upload-section.visible{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Markaz Chakri M-EE</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Staff Statement</div><div class="tb-crumb">Markaz Chakri › <span>Staff</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Staff Statement</h2><p>Complete staff record — Markaz Chakri M-EE · Data saves automatically in browser</p><div class="gold-bar"></div></div>
+
+  <!-- SAVED BAR -->
+  <div class="saved-bar" id="savedBar">
+    <div class="saved-bar-left">
+      <span style="font-size:20px">💾</span>
+      <div>
+        <div id="savedBarText" style="font-weight:600">Staff list loaded from saved data</div>
+        <div id="savedBarSub" style="font-size:11px;color:var(--tx2);margin-top:2px">Last saved: —</div>
+      </div>
+    </div>
+    <div class="saved-bar-actions">
+      <button class="btn btn-o btn-sm" onclick="toggleUpload()">📂 Upload New Excel</button>
+      <button class="btn btn-o btn-sm" onclick="exportToExcel()">⬇️ Export Excel</button>
+      <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err)" onclick="confirmClearAll()">🗑️ Clear All</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD SECTION -->
+  <div class="upload-section" id="uploadSection">
+    <div class="tmpl-box">
+      <div class="tmpl-box-left">
+        <div class="tmpl-icon">📋</div>
+        <div>
+          <h4>Step 1 — Download the Excel Template</h4>
+          <p>Fill your complete staff list once. After uploading, data saves permanently — no re-upload needed.</p>
+        </div>
+      </div>
+      <button class="btn btn-g btn-sm" onclick="downloadTemplate()">⬇️ Download Template (.xlsx)</button>
+    </div>
+
+    <div class="col-map">
+      <strong>📌 Required Columns:</strong>
+      <span>▸ <strong>Name</strong></span>
+      <span>▸ <strong>CNIC</strong></span>
+      <span>▸ <strong>Designation</strong> (PST/SST/SESE/Head Teacher/AEO)</span>
+      <span>▸ <strong>Scale</strong> (BPS-14 etc.)</span>
+      <span>▸ <strong>School</strong></span>
+      <span>▸ <strong>Gender</strong> (Male/Female)</span>
+      <span>▸ <strong>Joining</strong> (date)</span>
+      <span>▸ <strong>Status</strong> (Active/On Leave/EX-Pakistan Leave/Deputation/Retired)</span>
+    </div>
+
+    <div class="upload-zone" id="uploadZone"
+         ondragover="event.preventDefault();this.classList.add('drag')"
+         ondragleave="this.classList.remove('drag')"
+         ondrop="handleDrop(event)">
+      <input type="file" id="xlsxInput" accept=".xlsx,.xls" onchange="handleFile(this.files[0])"/>
+      <div class="upload-icon">📂</div>
+      <h4>Step 2 — Click or Drag &amp; Drop your Excel file</h4>
+      <p>Accepted: <strong>.xlsx</strong> or <strong>.xls</strong></p>
+      <p class="hint">✅ Staff data saves in browser — no re-upload needed next time.</p>
+    </div>
+  </div>
+
+  <!-- STATS — all live from staff array -->
+  <div class="stats">
+    <div class="sc"  ><div class="sc-icon">👥</div><div><div class="sc-val" id="cntTotal" >0</div><div class="sc-lbl">Total Staff</div></div></div>
+    <div class="sc g"><div class="sc-icon">📚</div><div><div class="sc-val" id="cntSstPst">0</div><div class="sc-lbl">SST / PST</div></div></div>
+    <div class="sc ok"><div class="sc-icon">👩‍🏫</div><div><div class="sc-val" id="cntFemale">0</div><div class="sc-lbl">Female</div></div></div>
+    <div class="sc w"><div class="sc-icon">👨‍🏫</div><div><div class="sc-val" id="cntMale"  >0</div><div class="sc-lbl">Male</div></div></div>
+    <div class="sc e"><div class="sc-icon">🔄</div><div><div class="sc-val" id="cntExPak" >0</div><div class="sc-lbl">On EX-Pakistan Leave</div></div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="card-hd">
+      <h3>👥 Staff Register</h3>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <div class="srch"><span>🔍</span><input id="s2" placeholder="Search staff…"/></div>
+        <select class="fc" style="width:140px" onchange="filterCol('st',this.value)">
+          <option value="">All Designations</option>
+          <option>PST</option><option>SST</option><option>SESE</option><option>Head Teacher</option><option>AEO</option>
+        </select>
+        <select class="fc" style="width:110px" onchange="filterCol('st',this.value)">
+          <option value="">Gender</option><option>Male</option><option>Female</option>
+        </select>
+        <select class="fc" style="width:130px" onchange="filterCol('st',this.value)">
+          <option value="">All Status</option>
+          <option>Active</option><option>On Leave</option><option>EX-Pakistan Leave</option><option>Deputation</option><option>Retired</option>
+        </select>
+        <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+        <button class="btn btn-p btn-sm" onclick="openMo('moStaff')">+ Add Staff</button>
+      </div>
+    </div>
+
+    <div id="emptyState" style="padding:52px;text-align:center;color:var(--tx3)">
+      <div style="font-size:52px;margin-bottom:14px">📂</div>
+      <div style="font-size:14px;font-weight:600;margin-bottom:6px">No staff data loaded</div>
+      <div style="font-size:12px">Download the template above, fill your staff list, then upload once.</div>
+    </div>
+
+    <div class="tbl-wrap" id="tableWrap" style="display:none">
+      <table id="st">
+        <thead>
+          <tr><th>#</th><th>Name</th><th>CNIC</th><th>Designation</th><th>Scale</th><th>School</th><th>Gender</th><th>Joining</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="staffBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- ADD / EDIT STAFF MODAL -->
+<div class="mo" id="moStaff">
+  <div class="mo-box">
+    <div class="mo-hd"><h3 id="moTitle">Add Staff Record</h3><button class="mo-x" onclick="closeMo('moStaff')">✕</button></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Full Name</label><input class="fc" id="mName" placeholder="Staff full name"/></div>
+      <div class="fg"><label class="fl">CNIC</label><input class="fc" id="mCnic" placeholder="XXXXX-XXXXXXX-X"/></div>
+      <div class="fg"><label class="fl">Designation</label>
+        <select class="fc" id="mDesig">
+          <option>PST</option><option>SST</option><option>SESE</option><option>Head Teacher</option><option>AEO</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">BPS Scale</label>
+        <select class="fc" id="mScale">
+          <option>BPS-14</option><option>BPS-15</option><option>BPS-16</option><option>BPS-17</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Gender</label>
+        <select class="fc" id="mGender"><option>Male</option><option>Female</option></select>
+      </div>
+      <div class="fg"><label class="fl">Joining Date</label><input class="fc" type="date" id="mJoining"/></div>
+    </div>
+    <div class="fg"><label class="fl">School Posted</label><input class="fc" id="mSchool" placeholder="School name"/></div>
+    <div class="fg"><label class="fl">Status</label>
+      <select class="fc" id="mStatus">
+        <option>Active</option><option>On Leave</option><option>EX-Pakistan Leave</option><option>Deputation</option><option>Retired</option>
+      </select>
+    </div>
+    <input type="hidden" id="mEditIdx" value="-1"/>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="saveStaff()">Save Record</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/app.js"></script>
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  STORAGE
+//  mee_staff  → saved staff array in localStorage
+// ═══════════════════════════════════════════════════════════════
+const STAFF_KEY  = 'mee_staff';
+const STAFF_SAVED = 'mee_staff_savedAt';
+
+let staff = [];
+
+const sb = {
+  'Active':            'b-ok',
+  'On Leave':          'b-w',
+  'EX-Pakistan Leave': 'b-e',
+  'Deputation':        'b-m',
+  'Retired':           'b-m',
+};
+
+// ── SAVE TO LOCALSTORAGE ──────────────────────────────────────
+function saveToStorage() {
+  localStorage.setItem(STAFF_KEY, JSON.stringify(staff));
+  localStorage.setItem(STAFF_SAVED, new Date().toISOString());
+  updateSavedBar();
+}
+
+// ── LOAD FROM LOCALSTORAGE ────────────────────────────────────
+function loadFromStorage() {
+  const raw = localStorage.getItem(STAFF_KEY);
+  if (raw) {
+    staff = JSON.parse(raw);
+    return true;
+  }
+  return false;
+}
+
+// ── SAVED BAR ─────────────────────────────────────────────────
+function updateSavedBar() {
+  const bar = document.getElementById('savedBar');
+  if (!staff.length) { bar.classList.remove('show'); return; }
+  bar.classList.add('show');
+  document.getElementById('savedBarText').textContent =
+    `💾 ${staff.length} staff records saved in browser`;
+  const ts = localStorage.getItem(STAFF_SAVED);
+  document.getElementById('savedBarSub').textContent = ts
+    ? 'Last saved: ' + new Date(ts).toLocaleString('en-PK')
+    : '';
+}
+
+function toggleUpload() {
+  document.getElementById('uploadSection').classList.toggle('visible');
+}
+
+function confirmClearAll() {
+  if (confirm('⚠️ This will delete ALL saved staff data.\n\nAre you sure?')) {
+    staff = [];
+    localStorage.removeItem(STAFF_KEY);
+    localStorage.removeItem(STAFF_SAVED);
+    renderTable(); updateStats();
+    document.getElementById('savedBar').classList.remove('show');
+    document.getElementById('uploadSection').classList.add('visible');
+    toast('All staff data cleared. Please upload Excel again.', 'info');
+  }
+}
+
+// ── SHOW / HIDE TABLE ─────────────────────────────────────────
+function showTable() {
+  document.getElementById('emptyState').style.display = staff.length ? 'none' : '';
+  document.getElementById('tableWrap').style.display  = staff.length ? ''     : 'none';
+}
+
+// ── RENDER TABLE ──────────────────────────────────────────────
+function renderTable() {
+  const tbody = document.getElementById('staffBody');
+  tbody.innerHTML = '';
+  staff.forEach((a, i) => {
+    tbody.innerHTML += `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${a.n}</strong></td>
+      <td style="font-size:11px">${a.c}</td>
+      <td>${a.d}</td>
+      <td>${a.sc}</td>
+      <td>${a.s}</td>
+      <td>${a.g}</td>
+      <td>${a.j}</td>
+      <td><span class="b ${sb[a.st] || 'b-m'}">${a.st}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-o btn-sm" onclick="editStaff(${i})" title="Edit">✏️</button>
+        <button class="btn btn-o btn-sm" style="color:var(--err);border-color:var(--err);margin-left:4px" onclick="deleteStaff(${i})" title="Delete">🗑️</button>
+      </td>
+    </tr>`;
+  });
+  showTable();
+}
+
+// ── UPDATE STATS ──────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('cntTotal').textContent  = staff.length;
+  document.getElementById('cntSstPst').textContent = staff.filter(a => a.d === 'SST' || a.d === 'PST').length;
+  document.getElementById('cntFemale').textContent = staff.filter(a => a.g === 'Female').length;
+  document.getElementById('cntMale').textContent   = staff.filter(a => a.g === 'Male').length;
+  document.getElementById('cntExPak').textContent  = staff.filter(a => a.st === 'EX-Pakistan Leave').length;
+}
+
+// ── OPEN ADD MODAL ────────────────────────────────────────────
+function openMo(id) {
+  if (id === 'moStaff') {
+    document.getElementById('moTitle').textContent = 'Add Staff Record';
+    document.getElementById('mEditIdx').value = '-1';
+    ['mName','mCnic','mSchool','mJoining'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('mDesig').value  = 'PST';
+    document.getElementById('mScale').value  = 'BPS-14';
+    document.getElementById('mGender').value = 'Male';
+    document.getElementById('mStatus').value = 'Active';
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+// ── EDIT STAFF ────────────────────────────────────────────────
+function editStaff(i) {
+  const a = staff[i];
+  document.getElementById('moTitle').textContent   = 'Edit Staff Record';
+  document.getElementById('mEditIdx').value        = i;
+  document.getElementById('mName').value           = a.n;
+  document.getElementById('mCnic').value           = a.c === '—' ? '' : a.c;
+  document.getElementById('mDesig').value          = a.d;
+  document.getElementById('mScale').value          = a.sc;
+  document.getElementById('mGender').value         = a.g;
+  document.getElementById('mSchool').value         = a.s;
+  document.getElementById('mStatus').value         = a.st;
+  // convert joining back to date input format if possible
+  try {
+    const parts = a.j.split('-');
+    const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',
+                    Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+    if (parts.length === 3) {
+      document.getElementById('mJoining').value = `${parts[2]}-${months[parts[1]]||'01'}-${parts[0].padStart(2,'0')}`;
+    }
+  } catch(e) {}
+  document.getElementById('moStaff').classList.add('open');
+}
+
+// ── DELETE STAFF ──────────────────────────────────────────────
+function deleteStaff(i) {
+  if (!confirm(`Delete record for "${staff[i].n}"?`)) return;
+  const name = staff[i].n;
+  staff.splice(i, 1);
+  renderTable(); updateStats();
+  saveToStorage();
+  initSearch('s2', 'st');
+  toast(`${name} removed.`, 'info');
+}
+
+// ── SAVE (ADD or EDIT) ────────────────────────────────────────
+function saveStaff() {
+  const name   = document.getElementById('mName').value.trim();
+  const school = document.getElementById('mSchool').value.trim();
+  if (!name || !school) { toast('Name and School are required.', 'warn'); return; }
+
+  const rawDate = document.getElementById('mJoining').value;
+  const joining = rawDate
+    ? new Date(rawDate).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+    : '—';
+
+  const record = {
+    n:  name,
+    c:  document.getElementById('mCnic').value.trim() || '—',
+    d:  document.getElementById('mDesig').value,
+    sc: document.getElementById('mScale').value,
+    s:  school,
+    g:  document.getElementById('mGender').value,
+    j:  joining,
+    st: document.getElementById('mStatus').value,
+  };
+
+  const editIdx = parseInt(document.getElementById('mEditIdx').value);
+  if (editIdx >= 0) {
+    staff[editIdx] = record;           // update existing
+    toast(`${name} updated! ✓`, 'ok');
+  } else {
+    staff.push(record);                // add new
+    toast(`${name} added! ✓`, 'ok');
+  }
+
+  renderTable(); updateStats();
+  saveToStorage();                     // ← AUTO-SAVE to localStorage
+  initSearch('s2', 'st');
+  closeMo('moStaff');
+  document.getElementById('uploadSection').classList.remove('visible');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  EXCEL UPLOAD
+// ════════════════════════════════════════════════════════════════
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!file.name.match(/\.(xlsx|xls)$/i)) {
+    toast('Please upload a .xlsx or .xls file only.', 'err'); return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb   = XLSX.read(new Uint8Array(e.target.result), { type:'array' });
+      const ws   = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
+      if (!rows.length) { toast('Excel file has no data rows.', 'err'); return; }
+
+      const validStatuses = ['Active','On Leave','EX-Pakistan Leave','Deputation','Retired'];
+
+      const parsed = rows.map(row => {
+        // normalize keys
+        const r = {};
+        Object.keys(row).forEach(k => {
+          r[k.trim().toLowerCase().replace(/\s+/g,'')] = String(row[k]).trim();
+        });
+
+        // status: case-insensitive match
+        const rawSt  = r['status'] || 'Active';
+        const matchSt = validStatuses.find(v => v.toLowerCase() === rawSt.toLowerCase()) || 'Active';
+
+        // gender: normalize
+        const rawG = r['gender'] || 'Male';
+        const gender = rawG.toLowerCase().includes('f') ? 'Female' : 'Male';
+
+        return {
+          n:  r['name']        || r['staffname'] || r['teachername'] || '—',
+          c:  r['cnic']        || r['id']        || '—',
+          d:  r['designation'] || r['post']      || '—',
+          sc: r['scale']       || r['bps']       || '—',
+          s:  r['school']      || r['station']   || r['posting']    || '—',
+          g:  gender,
+          j:  r['joining']     || r['joiningdate'] || r['date']     || '—',
+          st: matchSt,
+        };
+      }).filter(a => a.n && a.n !== '—' && !a.n.startsWith('(Add'));
+
+      if (!parsed.length) { toast('No valid rows found. Check column names.', 'err'); return; }
+
+      const action = staff.length
+        ? confirm(`Replace existing ${staff.length} records with ${parsed.length} from this file?\n\nOK = Replace all\nCancel = Add to existing`)
+        : true;
+
+      if (action) {
+        staff = parsed;
+      } else {
+        // merge: skip duplicates by name+CNIC
+        parsed.forEach(p => {
+          const dup = staff.find(s => s.n.toLowerCase() === p.n.toLowerCase() && s.c === p.c);
+          if (!dup) staff.push(p);
+        });
+      }
+
+      saveToStorage();
+      renderTable(); updateStats();
+      document.getElementById('uploadSection').classList.remove('visible');
+      initSearch('s2', 'st');
+      toast(`${parsed.length} staff records loaded and saved!`, 'ok');
+
+    } catch(err) {
+      toast('Error reading file. Ensure it is a valid Excel file.', 'err');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  EXPORT & TEMPLATE
+// ════════════════════════════════════════════════════════════════
+
+function exportToExcel() {
+  if (!staff.length) { toast('No data to export.', 'warn'); return; }
+  const rows = staff.map((a, i) => ({
+    '#': i+1, 'Name': a.n, 'CNIC': a.c, 'Designation': a.d,
+    'Scale': a.sc, 'School': a.s, 'Gender': a.g, 'Joining': a.j, 'Status': a.st,
+  }));
+  // summary
+  rows.push({});
+  rows.push({'Name':'--- SUMMARY ---'});
+  rows.push({'Name':'Total Staff',         'CNIC': staff.length});
+  rows.push({'Name':'SST / PST',           'CNIC': staff.filter(a=>a.d==='SST'||a.d==='PST').length});
+  rows.push({'Name':'Female',              'CNIC': staff.filter(a=>a.g==='Female').length});
+  rows.push({'Name':'Male',                'CNIC': staff.filter(a=>a.g==='Male').length});
+  rows.push({'Name':'EX-Pakistan Leave',   'CNIC': staff.filter(a=>a.st==='EX-Pakistan Leave').length});
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:4},{wch:26},{wch:18},{wch:14},{wch:8},{wch:26},{wch:8},{wch:14},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Staff');
+  const fname = `StaffRegister_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, fname);
+  toast(`Exported as "${fname}"`, 'ok');
+}
+
+function downloadTemplate() {
+  const tmpl = [
+    {Name:'Muhammad Asif Khan', CNIC:'37405-1234567-1', Designation:'AEO',         Scale:'BPS-17', School:'Markaz Chakri',   Gender:'Male',   Joining:'12-Mar-2018', Status:'Active'},
+    {Name:'Ghulam Mustafa',     CNIC:'37405-2345678-2', Designation:'SST',         Scale:'BPS-16', School:'GGPS Chakri',     Gender:'Male',   Joining:'05-Jan-2015', Status:'Active'},
+    {Name:'Rukhsana Bibi',      CNIC:'37405-3456789-3', Designation:'PST',         Scale:'BPS-14', School:'GGPS Noon',       Gender:'Female', Joining:'20-Aug-2012', Status:'On Leave'},
+    {Name:'Amjad Hussain',      CNIC:'37405-8901234-8', Designation:'SESE',        Scale:'BPS-15', School:'GPS Sihala',      Gender:'Male',   Joining:'22-Nov-2014', Status:'EX-Pakistan Leave'},
+    {Name:'Shahid Nawaz',       CNIC:'37405-0123456-0', Designation:'Head Teacher',Scale:'BPS-16', School:'GPS Chakbeli',    Gender:'Male',   Joining:'17-Mar-2010', Status:'Active'},
+    {Name:'(Add more rows below)', CNIC:'', Designation:'', Scale:'', School:'', Gender:'Male', Joining:'', Status:'Active'},
+  ];
+  const ws = XLSX.utils.json_to_sheet(tmpl);
+  ws['!cols'] = [{wch:28},{wch:18},{wch:16},{wch:8},{wch:26},{wch:8},{wch:14},{wch:22}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Staff');
+  XLSX.writeFile(wb, 'StaffRegister_Template.xlsx');
+  toast('Template downloaded! Fill it and upload above.', 'ok');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════════
+function init() {
+  if (loadFromStorage()) {
+    updateSavedBar();
+    renderTable();
+    updateStats();
+  } else {
+    // first time — show upload section
+    document.getElementById('uploadSection').classList.add('visible');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSearch('s2', 'st');
+  init();
+});
+</script>
+</body></html>

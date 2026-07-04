@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Login — Markaz Chakri M-EE Tehsil Rawalpindi</title>
+<link rel="stylesheet" href="css/style.css"/>
+<style>
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.lw{width:100%;max-width:400px}
+.brand{text-align:center;margin-bottom:32px}
+.brand-ico{width:68px;height:68px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;box-shadow:0 10px 36px var(--accentGlow)}
+.brand h1{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.brand p{font-size:11px;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+.lcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:30px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.lcard h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.lcard .sub{font-size:12px;color:var(--tx2);margin-bottom:24px}
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:var(--r);padding:9px 13px;font-size:12.5px;color:var(--err);margin-bottom:14px;display:none}
+.iw{position:relative}
+.iw .fc{padding-left:38px}
+.ii{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--tx3)}
+.eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tx3);cursor:pointer;font-size:14px;transition:color var(--t)}
+.eye:hover{color:var(--tx)}
+.hint{margin-top:18px;background:var(--accentGlow);border:1px solid rgba(47,128,237,.2);border-radius:var(--r);padding:9px 13px;font-size:11.5px;color:var(--tx2)}
+.hint strong{color:var(--accent)}
+.lfoot{margin-top:24px;text-align:center;font-size:11px;color:var(--tx3)}
+</style>
+</head>
+<body>
+<div class="lw">
+  <div class="brand">
+    <div class="brand-ico">🏫</div>
+    <h1>Markaz Chakri (M-EE) Tehsil Rawalpindi</h1>
+    <p>Education Management Portal</p>
+  </div>
+  <div class="lcard">
+    <h2>Sign In</h2>
+    <p class="sub">AEO dashboard — Markaz Chakri M-EE Tehsil Rwp</p>
+    <div class="err" id="err">Invalid username or password. Please try again.</div>
+    <div class="fg">
+      <label class="fl">Username</label>
+      <div class="iw"><span class="ii">👤</span><input class="fc" type="text" id="u" placeholder="Enter username" autocomplete="username"/></div>
+    </div>
+    <div class="fg">
+      <label class="fl">Password</label>
+      <div class="iw"><span class="ii">🔒</span><input class="fc" type="password" id="p" placeholder="Enter password" id="pw" autocomplete="current-password"/><button class="eye" onclick="togglePw()" type="button" id="eyeBtn">👁</button></div>
+    </div>
+    <button class="btn btn-p" style="width:100%;justify-content:center;padding:11px;margin-top:4px" onclick="doLogin()">Sign In →</button>
+    <div class="hint">Demo: <strong>admin</strong></div>
+  </div>
+  <div class="lfoot">© 2026 Markaz Chakri M-EE &nbsp;·&nbsp; Punjab Education Department</div>
+</div>
+<script>
+function doLogin(){
+  const u=document.getElementById('u').value.trim();
+  const p=document.getElementById('p').value;
+  const err=document.getElementById('err');
+  if(u==='admin'&&p==='Chakri@62'){
+    sessionStorage.setItem('mee',JSON.stringify({name:'Admin Officer',role:'AEO Markaz Chakri M-EE'}));
+    location.href='summary.html';
+  } else {
+    err.style.display='block';
+    setTimeout(()=>err.style.display='none',3500);
+  }
+}
+function togglePw(){
+  const i=document.getElementById('p');
+  const b=document.getElementById('eyeBtn');
+  i.type=i.type==='password'?'text':'password';
+  b.textContent=i.type==='password'?'👁':'🙈';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>

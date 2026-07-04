@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Outsourced Schools — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Chakri</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Outsourced Schools</div><div class="tb-crumb">Markaz Chakri › <span>Outsourced</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Outsourced Schools</h2><p>Schools managed under Punjab Education Foundation and NGO partnerships</p><div class="gold-bar"></div></div>
+
+  <div class="stats">
+    <div class="sc"><div class="sc-icon">🤝</div><div><div class="sc-val" id="statTotal">0</div><div class="sc-lbl">Outsourced Schools</div></div></div>
+    <div class="sc ok"><div class="sc-icon">✅</div><div><div class="sc-val" id="statActive">0</div><div class="sc-lbl">Active Agreements</div></div></div>
+    <div class="sc w"><div class="sc-icon">⏰</div><div><div class="sc-val" id="statDue">0</div><div class="sc-lbl">Agreement Due</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <h3>🤝 Outsourced School Register</h3>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <div class="srch"><span>🔍</span><input id="s5" placeholder="Search school…"/></div>
+        <select class="fc" style="width:130px" onchange="filterCol('ot',this.value)">
+          <option value="">All Status</option><option>Active</option><option>Agreement Due</option><option>Suspended</option>
+        </select>
+        <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+        <button class="btn btn-p btn-sm" onclick="openMo('moOut')">+ Add School</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="ot">
+        <thead><tr><th>#</th><th>School Name</th><th>Level</th><th>NGO / Partner</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="outBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- Add Modal -->
+<div class="mo" id="moOut">
+  <div class="mo-box">
+    <div class="mo-hd"><h3>Add Outsourced School</h3><button class="mo-x" onclick="closeMo('moOut')">✕</button></div>
+    <div class="fg"><label class="fl">School Name</label><input class="fc" id="inSchool" placeholder="School full name"/></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Level</label><select class="fc" id="inLevel"><option>Primary</option><option>Middle</option><option>High</option></select></div>
+      <div class="fg"><label class="fl">NGO / Partner</label><input class="fc" id="inNgo" placeholder="Organization name"/></div>
+    </div>
+    <div class="fg"><label class="fl">Status</label><select class="fc" id="inStatus"><option>Active</option><option>Agreement Due</option><option>Suspended</option></select></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="saveSchool()">Submit</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+/* ---------- Persistence ---------- */
+const STORAGE_KEY = 'mc_outsourced_schools';
+
+const defaultData=[
+  {s:'GPS Dhoke Elahi Bakhsh',l:'Primary',ngo:'PEF',st:'Active'},
+  {s:'GGPS Pind Begwal',l:'Primary',ngo:'PEF',st:'Active'},
+  {s:'GPS Fateh Jang Road',l:'Middle',ngo:'ITA',st:'Active'},
+  {s:'GGPS Bado Malhal',l:'Primary',ngo:'PEF',st:'Agreement Due'},
+  {s:'GPS Chakbeli Road',l:'Primary',ngo:'Zindagi Trust',st:'Active'},
+  {s:'GGPS Mouza Kalhati',l:'Primary',ngo:'PEF',st:'Active'},
+  {s:'GPS Noon West',l:'Middle',ngo:'TCF',st:'Active'},
+  {s:'GGPS Karyal',l:'Primary',ngo:'PEF',st:'Agreement Due'},
+  {s:'GPS Rawat Rural',l:'Primary',ngo:'ITA',st:'Active'},
+  {s:'GGPS Tarlai Khurd',l:'Primary',ngo:'Zindagi Trust',st:'Active'},
+];
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){ /* fall through */ }
+  }
+  const seeded = defaultData.map((d,i)=>({...d, id:'seed-'+i}));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+  return seeded;
+}
+
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(outData));
+}
+
+let outData = loadData();
+const stCls={Active:'b-ok','Agreement Due':'b-w',Suspended:'b-e'};
+
+/* ---------- Render Table ---------- */
+function renderTable(){
+  const tbody=document.getElementById('outBody');
+  tbody.innerHTML='';
+  outData.forEach((o,i)=>{
+    tbody.innerHTML+=`<tr>
+      <td>${i+1}</td><td><strong>${o.s}</strong></td><td>${o.l}</td>
+      <td><span class="b b-a">${o.ngo}</span></td>
+      <td><span class="b ${stCls[o.st]}">${o.st}</span></td>
+      <td><button class="btn btn-o btn-sm" onclick="deleteSchool('${o.id}')">🗑️ Delete</button></td>
+    </tr>`;
+  });
+}
+
+/* ---------- Render Stats (computed from outData) ---------- */
+function renderStats(){
+  const total = outData.length;
+  const active = outData.filter(o=>o.st==='Active').length;
+  const due = outData.filter(o=>o.st==='Agreement Due').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statDue').textContent = due;
+}
+
+function renderAll(){
+  renderTable();
+  renderStats();
+}
+
+/* ---------- Add / Delete ---------- */
+function saveSchool(){
+  const s = document.getElementById('inSchool').value.trim();
+  const l = document.getElementById('inLevel').value;
+  const ngo = document.getElementById('inNgo').value.trim();
+  const st = document.getElementById('inStatus').value;
+
+  if(!s || !ngo){
+    toast('Please enter School Name and NGO/Partner','err');
+    return;
+  }
+
+  outData.push({ id:'school-'+Date.now(), s, l, ngo, st });
+  persist();
+  renderAll();
+
+  // reset form
+  document.getElementById('inSchool').value='';
+  document.getElementById('inNgo').value='';
+  document.getElementById('inLevel').value='Primary';
+  document.getElementById('inStatus').value='Active';
+
+  closeMo('moOut');
+  toast('School added!','ok');
+}
+
+function deleteSchool(id){
+  if(!confirm('Delete this school? This cannot be undone.')) return;
+  outData = outData.filter(o=>o.id!==id);
+  persist();
+  renderAll();
+  toast('School deleted','ok');
+}
+
+renderAll();
+document.addEventListener('DOMContentLoaded',()=>initSearch('s5','ot'));
+</script>
+</body></html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Development Schemes — Markaz Chakri M-EE</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<div class="wrap">
+<div class="sb-overlay" id="sbOv"></div>
+<nav class="sidebar" id="sb">
+  <div class="sb-logo"><div class="sb-icon">🏫</div><div class="sb-name"><strong>Markaz Chakri</strong><span>M-EE Portal</span></div></div>
+  <div id="sidebarNav"></div>
+  <div class="sb-foot">Punjab Education Dept.<br/>© 2026 AEO Markaz Chakri M-EE</div>
+</nav>
+<div class="main">
+<header class="topbar">
+  <div class="tb-left"><button class="menu-btn" id="menuBtn">☰</button><div><div class="tb-title">Development Schemes</div><div class="tb-crumb">Markaz Chakri › <span>Dev. Schemes</span></div></div></div>
+  <div class="tb-right"><div class="user-pill" onclick="logout()"><div class="user-av" id="userAv">A</div><div class="user-info"><strong id="userName">Admin</strong><small id="userRole">AEO M-EE</small></div></div></div>
+</header>
+<div class="page">
+
+  <div class="ph"><h2>Development Schemes in Schools</h2><p>Infrastructure and development projects — Markaz Chakri M-EE</p><div class="gold-bar"></div></div>
+
+  <div class="stats">
+    <div class="sc"><div class="sc-icon">🏗️</div><div><div class="sc-val" id="statTotal">0</div><div class="sc-lbl">Total Schemes</div></div></div>
+    <div class="sc ok"><div class="sc-icon">✅</div><div><div class="sc-val" id="statCompleted">0</div><div class="sc-lbl">Completed</div></div></div>
+    <div class="sc w"><div class="sc-icon">🔄</div><div><div class="sc-val" id="statProgress">0</div><div class="sc-lbl">In Progress</div></div></div>
+    <div class="sc e"><div class="sc-icon">⏸️</div><div><div class="sc-val" id="statHold">0</div><div class="sc-lbl">On Hold</div></div></div>
+    <div class="sc g"><div class="sc-icon">💰</div><div><div class="sc-val" id="statAlloc">Rs. 0</div><div class="sc-lbl">Total Allocation</div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <h3>🏗️ Development Projects</h3>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <div class="srch"><span>🔍</span><input id="s4" placeholder="Search scheme…"/></div>
+        <select class="fc" style="width:130px" onchange="filterCol('dt',this.value)">
+          <option value="">All Status</option><option>Completed</option><option>In Progress</option><option>On Hold</option>
+        </select>
+        <button class="btn btn-o btn-sm" onclick="printPage()">🖨️ Print</button>
+        <button class="btn btn-p btn-sm" onclick="openMo('moDev')">+ Add Scheme</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="dt">
+        <thead><tr><th>#</th><th>School</th><th>Scheme / Work</th><th>Allotted (Rs.)</th><th>Spent (Rs.)</th><th>Contractor</th><th>Start Date</th><th>Target Date</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="devBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Timeline view -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-hd"><h3>📅 Recent Activity Timeline</h3></div>
+    <div class="card-bd">
+      <div class="timeline" id="timelineBody"></div>
+    </div>
+  </div>
+
+</div></div></div>
+
+<!-- Add Scheme Modal -->
+<div class="mo" id="moDev">
+  <div class="mo-box">
+    <div class="mo-hd"><h3>Add Development Scheme</h3><button class="mo-x" onclick="closeMo('moDev')">✕</button></div>
+    <div class="fg"><label class="fl">School Name</label><input class="fc" id="inSchool" placeholder="School name"/></div>
+    <div class="fg"><label class="fl">Scheme / Type of Work</label><input class="fc" id="inWork" placeholder="e.g. Additional Classrooms"/></div>
+    <div class="g2">
+      <div class="fg"><label class="fl">Allotted Amount (Rs.)</label><input class="fc" id="inAllotted" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Spent Amount (Rs.)</label><input class="fc" id="inSpent" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Contractor Name</label><input class="fc" id="inContractor" placeholder="Contractor"/></div>
+      <div class="fg"><label class="fl">Progress (%)</label><input class="fc" id="inProgress" type="number" min="0" max="100" placeholder="0"/></div>
+      <div class="fg"><label class="fl">Start Date</label><input class="fc" id="inStart" type="date"/></div>
+      <div class="fg"><label class="fl">Target Date</label><input class="fc" id="inTarget" type="date"/></div>
+    </div>
+    <div class="fg"><label class="fl">Current Status</label><select class="fc" id="inStatus"><option>In Progress</option><option>Completed</option><option>On Hold</option></select></div>
+    <button class="btn btn-p" style="width:100%;justify-content:center" onclick="saveScheme()">Save</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+/* ---------- Persistence ---------- */
+const STORAGE_KEY = 'mc_dev_schemes';
+
+const defaultData = [
+  {s:'GPS Kallar',w:'Additional Classrooms',al:1800000,sp:1800000,c:'M/S Al-Barkat',sd:'2024-03-01',td:'2024-09-30',prog:100,st:'Completed'},
+  {s:'GGPS Rawat',w:'Boundary Wall',al:1250000,sp:750000,c:'M/S Pak Builders',sd:'2024-10-01',td:'2025-01-31',prog:60,st:'In Progress'},
+  {s:'GPS Sihala',w:'Toilet Block',al:800000,sp:600000,c:'M/S City Const.',sd:'2024-09-15',td:'2024-12-15',prog:75,st:'In Progress'},
+  {s:'GGPS Noon',w:'Solar Installation',al:650000,sp:0,c:'M/S SolarTech',sd:'2024-08-01',td:'2024-11-30',prog:0,st:'On Hold'},
+  {s:'GPS Chakbeli',w:'Drinking Water Scheme',al:320000,sp:320000,c:'M/S AquaPure',sd:'2024-06-01',td:'2024-08-10',prog:100,st:'Completed'},
+  {s:'GGPS Tarlai',w:'Main Hall Renovation',al:980000,sp:500000,c:'M/S Falcon Eng.',sd:'2024-11-01',td:'2025-02-28',prog:50,st:'In Progress'},
+  {s:'GPS Bhara Kahu',w:'Classroom Furniture',al:450000,sp:450000,c:'M/S Wood Works',sd:'2024-04-01',td:'2024-06-30',prog:100,st:'Completed'},
+  {s:'GGPS Chakri',w:'Library Room',al:700000,sp:350000,c:'M/S Prime Const.',sd:'2024-10-01',td:'2025-03-31',prog:45,st:'In Progress'},
+  {s:'GPS Soan',w:'Science Lab Equipment',al:1100000,sp:0,c:'M/S EduSupply',sd:'2024-12-01',td:'2025-04-30',prog:10,st:'In Progress'},
+  {s:'GGPS Pind Begwal',w:'Girls Toilets',al:500000,sp:500000,c:'M/S Green Build',sd:'2024-02-01',td:'2024-05-15',prog:100,st:'Completed'},
+];
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){ /* fall through */ }
+  }
+  // seed storage with default data + ids/createdAt the first time
+  const seeded = defaultData.map((d,i)=>({...d, id: 'seed-'+i, createdAt: new Date(d.sd).getTime() || Date.now()}));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+  return seeded;
+}
+
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(devData));
+}
+
+let devData = loadData();
+const stCls={Completed:'b-ok','In Progress':'b-w','On Hold':'b-e'};
+
+function fmtMoney(n){
+  return Number(n||0).toLocaleString('en-IN');
+}
+function fmtDate(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+/* ---------- Render Table ---------- */
+function renderTable(){
+  const tbody=document.getElementById('devBody');
+  tbody.innerHTML='';
+  devData.forEach((d,i)=>{
+    tbody.innerHTML+=`<tr>
+      <td>${i+1}</td><td><strong>${d.s}</strong></td><td>${d.w}</td>
+      <td>Rs. ${fmtMoney(d.al)}</td><td>Rs. ${fmtMoney(d.sp)}</td><td>${d.c}</td>
+      <td>${fmtDate(d.sd)}</td><td>${fmtDate(d.td)}</td>
+      <td><div class="prog" style="width:80px"><div class="prog-b" style="width:${d.prog}%"></div></div><small>${d.prog}%</small></td>
+      <td><span class="b ${stCls[d.st]}">${d.st}</span></td>
+      <td><button class="btn btn-o btn-sm" onclick="deleteScheme('${d.id}')">🗑️ Delete</button></td>
+    </tr>`;
+  });
+}
+
+/* ---------- Render Stats (computed from devData) ---------- */
+function renderStats(){
+  const total = devData.length;
+  const completed = devData.filter(d=>d.st==='Completed').length;
+  const inProgress = devData.filter(d=>d.st==='In Progress').length;
+  const onHold = devData.filter(d=>d.st==='On Hold').length;
+  const totalAlloc = devData.reduce((sum,d)=> sum + (Number(d.al)||0), 0);
+
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statCompleted').textContent = completed;
+  document.getElementById('statProgress').textContent = inProgress;
+  document.getElementById('statHold').textContent = onHold;
+  document.getElementById('statAlloc').textContent = 'Rs. ' + formatCrore(totalAlloc);
+}
+
+function formatCrore(n){
+  if(n >= 10000000) return (n/10000000).toFixed(2)+' Cr';
+  if(n >= 100000) return (n/100000).toFixed(2)+' Lac';
+  return fmtMoney(n);
+}
+
+/* ---------- Render Timeline (from devData) ---------- */
+function statusClass(st){
+  if(st==='Completed') return 'ok';
+  if(st==='On Hold') return 'e';
+  return 'w';
+}
+function statusIcon(st){
+  if(st==='Completed') return 'Completed';
+  if(st==='On Hold') return 'On Hold';
+  return 'In Progress';
+}
+function renderTimeline(){
+  const box=document.getElementById('timelineBody');
+  // most recently added/updated first
+  const sorted=[...devData].sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+  box.innerHTML = sorted.slice(0,10).map(d=>{
+    const cls = statusClass(d.st);
+    let meta, body;
+    if(d.st==='Completed'){
+      meta = `${fmtDate(d.td)} · Rs. ${fmtMoney(d.al)}`;
+      body = `${d.w} at ${d.s} completed. Contractor: ${d.c}.`;
+    } else if(d.st==='On Hold'){
+      meta = `Paused · Rs. ${fmtMoney(d.al)}`;
+      body = `${d.w} at ${d.s} is currently on hold. Contractor: ${d.c}.`;
+    } else {
+      meta = `Started ${fmtDate(d.sd)} · Rs. ${fmtMoney(d.al)}`;
+      body = `${d.w} at ${d.s} is ${d.prog}% complete. Target: ${fmtDate(d.td)}.`;
+    }
+    return `<div class="tl-item ${cls}">
+      <div class="tl-dot"></div>
+      <div class="tl-title">${d.s} — ${d.w} (${statusIcon(d.st)})</div>
+      <div class="tl-meta">${meta}</div>
+      <div class="tl-body">${body}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){
+  renderTable();
+  renderStats();
+  renderTimeline();
+}
+
+/* ---------- Add / Delete ---------- */
+function saveScheme(){
+  const s = document.getElementById('inSchool').value.trim();
+  const w = document.getElementById('inWork').value.trim();
+  const al = Number(document.getElementById('inAllotted').value) || 0;
+  const sp = Number(document.getElementById('inSpent').value) || 0;
+  const c = document.getElementById('inContractor').value.trim();
+  const prog = Math.min(100, Math.max(0, Number(document.getElementById('inProgress').value) || 0));
+  const sd = document.getElementById('inStart').value;
+  const td = document.getElementById('inTarget').value;
+  const st = document.getElementById('inStatus').value;
+
+  if(!s || !w){
+    toast('Please enter School and Scheme name','err');
+    return;
+  }
+
+  devData.push({
+    id: 'scheme-'+Date.now(),
+    s, w, al, sp, c, sd, td, prog, st,
+    createdAt: Date.now()
+  });
+  persist();
+  renderAll();
+
+  // reset form
+  ['inSchool','inWork','inAllotted','inSpent','inContractor','inProgress','inStart','inTarget'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('inStatus').value='In Progress';
+
+  closeMo('moDev');
+  toast('Scheme added!','ok');
+}
+
+function deleteScheme(id){
+  if(!confirm('Delete this scheme? This cannot be undone.')) return;
+  devData = devData.filter(d=>d.id!==id);
+  persist();
+  renderAll();
+  toast('Scheme deleted','ok');
+}
+
+renderAll();
+document.addEventListener('DOMContentLoaded',()=>initSearch('s4','dt'));
+</script>
+</body></html>
